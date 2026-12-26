@@ -1,0 +1,211 @@
+{
+ "split": "test",
+ "config": "c63169485d06",
+ "source_articles": 246323,
+ "gallery": 2028762,
+ "families": {
+  "re-encoded (JPEG 90)": {
+   "n": 200,
+   "local": 198,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 196,
+   "strong_or_review": 198
+  },
+  "horizontal reflection": {
+   "n": 200,
+   "local": 200,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 196,
+   "strong_or_review": 198
+  },
+  "vertical reflection": {
+   "n": 200,
+   "local": 198,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 196,
+   "strong_or_review": 197
+  },
+  "rotation 90": {
+   "n": 200,
+   "local": 200,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 196,
+   "strong_or_review": 198
+  },
+  "rotation 180": {
+   "n": 200,
+   "local": 199,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 197,
+   "strong_or_review": 199
+  },
+  "rotation 2-15 deg": {
+   "n": 200,
+   "local": 200,
+   "hash": 8,
+   "retrieved": 200,
+   "strong": 192,
+   "strong_or_review": 193
+  },
+  "rotation 15-75 deg": {
+   "n": 200,
+   "local": 196,
+   "hash": 0,
+   "retrieved": 196,
+   "strong": 194,
+   "strong_or_review": 195
+  },
+  "crop to 75% area": {
+   "n": 200,
+   "local": 196,
+   "hash": 3,
+   "retrieved": 196,
+   "strong": 192,
+   "strong_or_review": 194
+  },
+  "crop to 50% area": {
+   "n": 200,
+   "local": 193,
+   "hash": 0,
+   "retrieved": 193,
+   "strong": 185,
+   "strong_or_review": 185
+  },
+  "crop to 25% area": {
+   "n": 200,
+   "local": 189,
+   "hash": 0,
+   "retrieved": 189,
+   "strong": 181,
+   "strong_or_review": 187
+  },
+  "crop to 10% area": {
+   "n": 200,
+   "local": 125,
+   "hash": 0,
+   "retrieved": 125,
+   "strong": 79,
+   "strong_or_review": 107
+  },
+  "resized to 400 px": {
+   "n": 200,
+   "local": 199,
+   "hash": 199,
+   "retrieved": 200,
+   "strong": 194,
+   "strong_or_review": 195
+  },
+  "resized to 200 px": {
+   "n": 200,
+   "local": 194,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 194,
+   "strong_or_review": 195
+  },
+  "JPEG quality 20": {
+   "n": 200,
+   "local": 199,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 192,
+   "strong_or_review": 194
+  },
+  "brightness/contrast/gamma": {
+   "n": 200,
+   "local": 197,
+   "hash": 189,
+   "retrieved": 197,
+   "strong": 189,
+   "strong_or_review": 191
+  },
+  "contrast inversion": {
+   "n": 200,
+   "local": 200,
+   "hash": 0,
+   "retrieved": 200,
+   "strong": 197,
+   "strong_or_review": 197
+  },
+  "unequal x/y scaling": {
+   "n": 200,
+   "local": 199,
+   "hash": 200,
+   "retrieved": 200,
+   "strong": 195,
+   "strong_or_review": 195
+  },
+  "added annotations": {
+   "n": 200,
+   "local": 200,
+   "hash": 172,
+   "retrieved": 200,
+   "strong": 191,
+   "strong_or_review": 192
+  },
+  "inside unsplit montage": {
+   "n": 200,
+   "local": 153,
+   "hash": 0,
+   "retrieved": 153,
+   "strong": 137,
+   "strong_or_review": 146
+  },
+  "combined republication": {
+   "n": 200,
+   "local": 191,
+   "hash": 11,
+   "retrieved": 191,
+   "strong": 181,
+   "strong_or_review": 182
+  },
+  "combined + reflection": {
+   "n": 200,
+   "local": 184,
+   "hash": 12,
+   "retrieved": 184,
+   "strong": 179,
+   "strong_or_review": 179
+  },
+  "ALL": {
+   "n": 4200,
+   "local": 4010,
+   "hash": 2194,
+   "retrieved": 4024,
+   "strong": 3853,
+   "strong_or_review": 3917
+  }
+ },
+ "negatives": {
+  "random pair": {
+   "n": 1000,
+   "strong": 0,
+   "review": 0,
+   "max_ncc": null
+  },
+  "same image type": {
+   "n": 1000,
+   "strong": 0,
+   "review": 0,
+   "max_ncc": null
+  },
+  "same article, other image": {
+   "n": 1000,
+   "strong": 5,
+   "review": 5,
+   "max_ncc": 0.9889
+  },
+  "retrieved lookalike": {
+   "n": 2395,
+   "strong": 6,
+   "review": 3,
+   "max_ncc": 0.9978
+  }
+ },
+ "seconds": 389.6
+}

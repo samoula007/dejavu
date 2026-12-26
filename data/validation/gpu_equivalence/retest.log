@@ -1,0 +1,9 @@
+2026-12-24 21:37:07 INFO retrieve: 6 panels left out because their figure has no caption
+2026-12-24 21:37:10 INFO search: 1 shards, 176 fit at once, widest window 1, 1 pass(es)
+local 0:   0%|          | 0/1 [00:00<?, ?block/s]local 0: 100%|██████████| 1/1 [00:01<00:00,  1.70s/block]
+2026-12-24 21:37:11 INFO retrieve_gpu: {'panels': 2129, 'index_panels': 1350, 'exact': 87, 'hash': 3, 'local': 5258, 'candidates': 5259, 'descriptors': 334008, 'queries': 845944, 'shards': 1, 'seconds': 4.8, 'clock': {'exact+hash': 0.03, 'cells': 2.9, 'assign': 0.29, 'shards': 0.21, 'scan': 0.37, 'vote': 0.61, 'total_local': 4.78}, 'config': 'c63169485d06'}
+retrieve {"panels": 2129, "index_panels": 1350, "exact": 87, "hash": 3, "local": 5258, "candidates": 5259, "descriptors": 334008, "queries": 845944, "shards": 1, "seconds": 4.8, "clock": {"exact+hash": 0.03, "cells": 2.9, "assign": 0.29, "shards": 0.21, "scan": 0.37, "vote": 0.61, "total_local": 4.78}, "config": "c63169485d06"}
+2026-12-24 21:37:11 INFO verify_gpu: 5259 pairs, 1 groups of 24 files
+2026-12-24 21:38:50 INFO verify_gpu: group 0 done, {'pairs': 5259, 'gated': 2085, 'ransac': 3171, 'opened': 601, 'strong': 531, 'review': 22, 'layout': 22, 'reject': 26, 'errors': 0}
+2026-12-24 21:38:50 INFO verify_gpu: {'pairs': 5259, 'gated': 2085, 'ransac': 3171, 'opened': 601, 'strong': 531, 'review': 22, 'layout': 22, 'reject': 4684, 'errors': 0, 'seconds': 99.0, 'clock': {'load_a': 0.52, 'read_wait': 0.18, 'load_b': 0.1, 'match': 0.3, 'ransac_wait': 2.72, 'decide': 0.07, 'settle': 94.72}, 'config': 'c63169485d06'}
+verify {"pairs": 5259, "gated": 2085, "ransac": 3171, "opened": 601, "strong": 531, "review": 22, "layout": 22, "reject": 4684, "errors": 0, "seconds": 99.0, "clock": {"load_a": 0.52, "read_wait": 0.18, "load_b": 0.1, "match": 0.3, "ransac_wait": 2.72, "decide": 0.07, "settle": 94.72}, "config": "c63169485d06"}

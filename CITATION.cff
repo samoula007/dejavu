@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "DejaVu: reused clinical images in published case reports"
+type: dataset
+authors:
+  - family-names: "Arezki"
+    given-names: "Adel"
+  - family-names: "Arezki"
+    given-names: "Samy"
+version: "2026-12-25"
+date-released: "2026-12-25"
+license: "CC-BY-4.0"
+url: "https://dejavuproject.org"
+repository-code: "https://github.com/samoula007/dejavu"
+abstract: >-
+  Detection software, adjudication methodology and the frozen classification of 6,094 candidate
+  reused clinical image pairs found among 396,562 open-access case reports in PubMed Central.

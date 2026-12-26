@@ -1,0 +1,108 @@
+{
+ "config": "c63169485d06",
+ "disk": {
+  "originals_gb": 169.11,
+  "features_gb": 296.56,
+  "retrieval_gb": 0
+ },
+ "frame": 396562,
+ "articles": 396562,
+ "figures": {
+  "done": 1229159
+ },
+ "panels": {
+  "blank": 595,
+  "graphic": 262976,
+  "no_texture": 24131,
+  "photo": 2050536,
+  "small": 1793
+ },
+ "tiers": {
+  "layout": 26071,
+  "reject": 194033,
+  "review": 5324,
+  "strong": 6463
+ },
+ "pairs_by_scope": {
+  "outside look-back": 641,
+  "primary": 36896,
+  "later article outside index period": 10,
+  "translation": 311
+ },
+ "study": {
+  "index_start": "2018-01",
+  "index_end": "2026-12",
+  "lookback_months": 60,
+  "lookback_sensitivity": [
+   36
+  ],
+  "require_caption": true,
+  "exclude_retracted": true
+ },
+ "retractions": {
+  "listed": 596,
+  "in_corpus": 0,
+  "checked": "2026-12-24T23:52:28+00:00"
+ },
+ "strong_clusters": 2975,
+ "articles_in_strong_clusters": 4639,
+ "process": {
+  "figures": 1,
+  "panels": 6,
+  "photo": 3,
+  "errors": 0,
+  "seconds": 1.5,
+  "clock": {
+   "wait": 0.2,
+   "sift": 0.0,
+   "save": 0.0
+  },
+  "gpu": [
+   {
+    "pyramid": 0.0,
+    "refine": 0.0,
+    "select_cpu": 0.0,
+    "describe": 0.0
+   },
+   {
+    "pyramid": 0.0,
+    "refine": 0.0,
+    "select_cpu": 0.0,
+    "describe": 0.01
+   }
+  ]
+ },
+ "retrieve": {
+  "panels": 2050536,
+  "index_panels": 1759956,
+  "exact": 241,
+  "hash": 4623,
+  "local": 21426125,
+  "candidates": 21430573,
+  "descriptors": 318998666,
+  "queries": 1907053052,
+  "reused": null,
+  "shards": 41,
+  "seconds": 3406.9,
+  "clock": {
+   "exact+hash": 98.27,
+   "cells": 2.75,
+   "assign": 553.86,
+   "shards": 126.61,
+   "scan": 1746.36,
+   "vote": 654.84,
+   "total_local": 3308.63
+  },
+  "config": "c63169485d06"
+ },
+ "verify": {
+  "pairs": 21430573,
+  "opened": 231891,
+  "reject": 21392715,
+  "layout": 26071,
+  "review": 5324,
+  "strong": 6463,
+  "config": "c63169485d06"
+ },
+ "note": "Algorithmic candidates only. No pair is a finding until two reviewers have confirmed it."
+}

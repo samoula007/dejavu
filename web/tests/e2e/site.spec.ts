@@ -1,0 +1,113 @@
+import { expect, test, type Page } from "@playwright/test";
+const API = "http://127.0.0.1:3000";
+const count = /^[\d,]+ plates?\b/;
+const total = async (p: Page) => Number((await p.getByText(count).first().innerText()).match(/[\d,]+/)![0].replaceAll(",", ""));
+const first = (p: Page) => p.locator('main a[href^="/match/"]').first();
+
+  test("home: choosing a year brings out its plate", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("printed in more than one case report");
+  const tab = page.getByRole("tab", { selected: true }), before = await tab.getAttribute("id");
+  await tab.press("ArrowRight");
+  await expect(page.getByRole("tab", { selected: true })).not.toHaveAttribute("id", before!);
+  await expect(page.getByRole("tabpanel").getByText(/^Fig\. 2\./)).toBeVisible();
+});
+
+test("list: search and filter, share the URL, step through matches, come back", async ({ page }) => {
+  await page.goto("/findings");
+  const all = await total(page);
+  await page.getByRole("button", { name: /^Difference/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /is mirrored/ }).click();
+  await expect(page).toHaveURL(/change=mirrored/);
+  await expect.poll(() => total(page)).toBeLessThan(all);
+  const mirrored = await total(page);
+  await page.getByRole("searchbox").fill("cureus");
+  await expect(page).toHaveURL(/q=cureus/);
+  await expect.poll(() => total(page)).toBeLessThan(mirrored);
+  const n = await total(page), of = (i: number) => page.getByText(`${i} of ${n.toLocaleString("en-US")}`, { exact: true });
+  await page.goto(page.url());
+  expect(await total(page)).toBe(n);
+  await first(page).click();
+  await expect(of(1)).toBeVisible();
+  await page.getByRole("link", { name: "Next plate" }).click();
+  await expect(of(2)).toBeVisible();
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/change=mirrored/);
+});
+
+test("match: the button draws what matches and hides it again", async ({ page }) => {
+  await page.goto("/match/3542344-3588100");
+  const features = page.getByTestId("features");
+  await expect(features).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare" }).click();
+  await expect(features.locator("circle").first()).toBeAttached();
+  await page.getByRole("button", { name: "Compare" }).click();
+  await expect(features).toHaveCount(0);
+  await page.locator('a[href^="/article/"]').first().click();
+  await expect(page.getByRole("heading", { level: 2, name: /this article/ })).toBeVisible();
+});
+
+test("list: drag across the years, and arrow keys leaf through the plates", async ({ page, isMobile }) => {
+  await page.goto("/findings");
+  const all = await total(page), years = page.getByRole("group", { name: /Year of second printing/ }), box = (await years.boundingBox())!;
+  if (isMobile) await years.getByRole("button", { name: /^2024/ }).press("Enter");
+  else { await page.mouse.move(box.x + box.width * 0.05, box.y + 60); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.3, box.y + 60, { steps: 4 }); await page.mouse.up(); }
+  await expect(page).toHaveURL(isMobile ? /from=2024&to=2024/ : /from=2018&to=2020/);
+  await expect.poll(() => total(page)).toBeLessThan(all);
+  await first(page).click();
+  await expect(page.getByText(/^1 of /)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText(/^2 of /)).toBeVisible();
+});
+
+test("parts: from the contents to a classified plate, its reasons and the CSV", async ({ page, request }) => {
+  await page.goto("/");
+  const row = page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: /Different descriptions/ }), n = Number((await row.locator(".data").innerText()).replace(/\D/g, ""));
+  await row.click();
+  await expect(page).toHaveURL(/cat=r4/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Different descriptions");
+  expect(await total(page)).toBe(n);
+  await first(page).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Different descriptions");
+  await expect(page.getByText(/^Classified by/)).toBeVisible();
+  const csv = await (await request.get(`${API}/findings/export.csv?cat=rep`)).text();
+  expect(csv.match(/^\d+-\d+,Two editions,/gm)!.length).toBe(csv.match(/^\d+-\d+,/gm)!.length);
+});
+
+test("index: a journal leads to its plates", async ({ page }) => {
+  await page.goto("/journals");
+  const row = page.getByRole("link", { name: /^Cureus\s*[\d,]+$/ }), n = Number((await row.innerText()).replace(/\D/g, ""));
+  await row.click();
+  await expect(page).toHaveURL(/journal=Cureus/);
+  expect(await total(page)).toBe(n);
+});
+
+test("no page scrolls sideways or logs an error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  for (const p of ["/", "/findings", "/findings?view=table", "/journals", "/match/3542344-3588100", "/statistics", "/method", "/about"]) {
+    await page.goto(p, { waitUntil: "load" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("table and CSV agree with the count", async ({ page, request }) => {
+  await page.goto("/findings?cat=rep&view=table");
+  const n = await total(page);
+  await expect(page.getByRole("row")).toHaveCount(Math.min(n, 100) + 1);
+  expect((await (await request.get(`${API}/findings/export.csv?cat=rep`)).text()).match(/^\d+-\d+,/gm)).toHaveLength(n);
+});
+
+test("empty lists, odd input, pages past the end, unknown addresses", async ({ page, request }) => {
+  await page.goto("/findings?q=zzzzqqqq");
+  await expect(page.getByText(/^Nothing fits/)).toBeVisible();
+  await page.goto("/findings?cat=rep&page=9999");
+  await expect(page).not.toHaveURL(/9999/);
+  expect((await page.goto("/findings?q=%22%27*&from=x&group=;"))!.status()).toBe(200);
+  for (const p of ["/nothing", "/match/1-1", "/article/PMC1"]) expect((await page.goto(p))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("nothing at this address");
+  expect((await request.get(`${API}/images/full/000000000000000000000000.webp`)).status()).toBe(404);
+});

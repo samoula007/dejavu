@@ -1,0 +1,76 @@
+# What the website shows. Edit this file, then run:  npm run content
+# Importing the study data again never changes this file.
+#
+# In every list, an entry can be:
+#   a match ID            - 3542344-3588100
+#   an article            - PMC3576294
+#   a tier                - strong    (or weaker, layout)
+#   a licence             - licence CC BY-NC-ND
+#   a part of the atlas   - part fal
+#     (r4 another patient, r3 shared comparison, r2 two departments, r1 reported again,
+#      rep reprinted, dis credited, unc undecided, fal not the same picture)
+# hide and show also accept a status: confirmed, false_positive, unreviewed
+#
+# If two rules disagree, the more specific one wins:
+#   match, then article, then status, then part, then licence, then tier.
+# So you can hide a whole tier and still show one match from it.
+
+# Everything is shown unless it is listed here.
+# Left out for good: false matches, and the weaker matches and shared layouts outside the classification.
+hide:
+  - part fal
+  - weaker
+  - layout
+
+# Plates that stay on the site without their images, because a patient's face can be seen.
+# The images themselves are left out of everything that goes online.
+private:
+  - 2569717-4643785
+  - 4130897-6199451
+  - 3523398-5091094
+  - 4617863-5610302
+  - 6266303-6651682
+  - 3038884-3091410
+  - 4593166-4613297
+  - 5123852-5134328
+  - 6779146-7128989
+  - 3055242-3097489
+  - 3055244-3097489
+  - 4573682-4657660
+  - 4165687-4165702
+  - 4165686-4165701
+  - 4165685-4165700
+  - 6017635-7128966
+  - 2018724-4636771
+  - 5163572-6033460
+  - 1529868-4019427
+  - 5607614-6007286
+  - 5169583-6237858
+  - 5593250-5597340
+  - 5593250-5597339
+
+# Exceptions to the hide list.
+show: []
+
+# Every match is "unreviewed" until it is listed in one of these.
+confirmed: []
+false_positive: []
+
+# Use this only for exceptions, for example one match of a confirmed article.
+unreviewed: []
+
+# Moves a match to another part, whatever the study says. Example:
+# category:
+#   3542344-3588100: dis
+category: {}
+
+# A short public note, shown on the match page or article page. Example:
+# notes:
+#   3542344-3588100: The later article credits the earlier one in its caption.
+#   PMC3576294: Corrected by the journal in 2025.
+notes: {}
+
+# The match used as an example on the method page.
+# If it is hidden, the site picks the strongest suitable match instead.
+home:
+  opener:

@@ -1,0 +1,32 @@
+alteration                   n   retrieved old/new  strong old/new  flagged old/new
+re-encoded (JPEG 90)          20    20/20          20/20          20/20   
+horizontal reflection         20    20/20          19/19          20/20   
+vertical reflection           20    19/19          18/18          19/19   
+rotation 90                   20    20/20          20/20          20/20   
+rotation 180                  20    20/20          20/20          20/20   
+rotation 2-15 deg             20    20/20          20/20          20/20   
+rotation 15-75 deg            20    18/18          18/18          18/18   
+crop to 75% area              20    20/20          20/20          20/20   
+crop to 50% area              20    20/20          18/18          18/18   
+crop to 25% area              20    16/16          15/15          15/15   
+crop to 10% area              20     9/11           5/6            9/11   
+resized to 400 px             20    19/19          19/19          19/19   
+resized to 200 px             20    14/14          13/13          14/14   
+JPEG quality 20               20    20/20          20/20          20/20   
+brightness/contrast/gamma     20    19/19          17/17          18/18   
+contrast inversion            20    19/19          19/19          19/19   
+unequal x/y scaling           20    19/19          17/17          19/19   
+added annotations             20    20/20          20/20          20/20   
+inside unsplit montage        20    16/17          14/15          16/17   
+combined republication        20    19/19          16/16          17/17   
+combined + reflection         20    20/20          20/20          20/20   
+ALL                          420   387/390        368/370        381/384  
+LOST by new: 0 []
+GAINED by new: 3 [('crop to 10% area', (('ALT00010_0', 0), ('PMC6505028_3_gr4', 0)), ('review', 0.9029)), ('crop to 10% area', (('ALT00220_0', 0), ('PMC5689115_0_fig-1', 0)), ('strong', 0.9651)), ('inside unsplit montage', (('ALT00396_0', 0), ('PMC7810254_0_jslrt-60-174-g001', 2)), ('strong', 0.9953))]
+panel kinds differ: 0 of 2347
+candidates old/new/shared: 1576 5259 1576
+other flagged pairs old/new/shared: 185 191 185
+ only old: []
+ only new: [((('ALT00293_0', 0), ('PMC6501482_1_10.1177_2050313x19846710-fig2', 1)), ('layout', 0.7696)), ((('ALT00170_0', 0), ('ALT00333_0', 0)), ('review', 0.9787)), ((('ALT00400_0', 0), ('PMC7511056_2_jced-12-e896-g003', 0)), ('layout', 0.6743)), ((('ALT00059_0', 0), ('PMC8976526_3_cureus-0014-00000022815-i04', 0)), ('review', 0.5084)), ((('ALT00057_0', 0), ('ALT00396_0', 0)), ('strong', 0.9953)), ((('ALT00400_0', 0), ('PMC7511056_2_jced-12-e896-g003', 1)), ('layout', 0.5112))]
+tier changes among shared: 0 of 566 largest score difference 0.0
+PASS: nothing the original flags is lost, all shared scores identical

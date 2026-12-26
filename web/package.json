@@ -1,0 +1,40 @@
+{
+  "name": "clinical-image-matches",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "import": "node --no-warnings scripts/import.ts && npm run content",
+    "content": "node --no-warnings scripts/content.ts && node --no-warnings scripts/load-local.ts",
+    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "build:worker": "opennextjs-cloudflare build",
+    "start": "wrangler dev --ip 127.0.0.1 --port 3000 --show-interactive-dev-session=false",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

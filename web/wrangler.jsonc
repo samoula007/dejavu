@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clinical-image-matches",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "clinical-image-matches" }],
+  // Replace database_id with the one printed by `wrangler d1 create` before deploying.
+  "d1_databases": [{ "binding": "DB", "database_name": "clinical-image-matches", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "clinical-image-matches" }],
+  "observability": { "enabled": true }
+}

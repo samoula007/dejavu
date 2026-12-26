@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv*/
+node_modules/
+# never commit
+pipeline/gpu/pod.env
+pipeline/gpu/.known_hosts
+*.dylib
+*.so
+# run outputs: contain patient images and author names
+results/
+review/
+ref/
+*.sqlite*
+*.zip

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image pair review</title>
+<style>
+:root{--bg:#f4f5f6;--panel:#fff;--ink:#1c2227;--mute:#5b6670;--line:#d5dade;--acc:#0b5f73;--accbg:#e2eff2;--warn:#8a4b00;--stage:#22282d}
+@media(prefers-color-scheme:dark){:root{--bg:#14181b;--panel:#1d2327;--ink:#e6eaed;--mute:#9aa6af;--line:#343d44;--acc:#6cc3d8;--accbg:#17343c;--warn:#f0b35e;--stage:#0c0f11}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--panel)}button:disabled{opacity:.45;cursor:default}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header .sp{flex:1}#prog{color:var(--mute);font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px;max-width:1700px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{color:var(--mute);padding:4px 0}
+.box{background:var(--stage);border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:200px}
+.box .in{position:relative;line-height:0}.box img{max-width:100%;max-height:62vh;display:block}
+.box svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stack img+img{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}h2{font-size:15px;margin:16px 0 6px}h2:first-child{margin-top:0}
+label.c{display:flex;gap:7px;align-items:flex-start;padding:2px 0}textarea{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:130px}input[type=range]{width:220px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two,.imgs{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:8px 0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;max-height:300px;overflow:auto;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}mark{background:var(--accbg);color:inherit}
+.note{color:var(--mute)}.warn{color:var(--warn)}a{color:var(--acc)}[hidden]{display:none!important}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.v{display:flex;flex-direction:column;gap:6px}.v button{text-align:left}button.on .note{color:inherit}h2{margin-top:18px}
+</style></head><body>
+<header><label>Reviewer <input id="rev" type="text" placeholder="initials" autocomplete="off"></label>
+<button id="prev" title="Left arrow">Previous</button><button id="next" title="Right arrow">Next</button><button id="todo">Next unreviewed</button><span id="prog"></span>
+<span class="sp"></span><span id="saved" class="note" role="status"></span>
+<button id="cmp">Resolve disagreements</button><button id="imp">Import</button><button id="ej">Export JSON</button><button id="ec">Export CSV</button><input id="file" type="file" accept=".json" multiple hidden></header>
+<main><section>
+<div class="card"><div class="row"><strong id="pid"></strong><span class="seg" id="modes"><button data-m="side" class="on">Side by side</button><button data-m="over">Overlay</button><button data-m="blink">Blink</button><button data-m="diff">Difference</button></span>
+<label class="c" id="lmw"><input type="checkbox" id="lm">Matching landmarks</label><label id="opw" hidden>Image B opacity <input type="range" id="op" min="0" max="100" value="50"></label></div>
+<div class="imgs" id="side"><figure><div class="box"><div class="in"><img id="ia" alt="Image A"><svg id="sa" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div></div><figcaption>Image A, as published</figcaption></figure>
+<figure><div class="box"><div class="in"><img id="ib" alt="Image B"><svg id="sb" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div></div><figcaption>Image B, as published</figcaption></figure></div>
+<div id="one" hidden><div class="box"><div class="in" id="stack"><img id="oa" alt="Image A"><img id="ob" alt="Image B aligned to image A"></div></div><p class="note" id="onecap"></p></div></div>
+<div class="card" id="ctx" hidden style="margin-top:16px"><h2>Clinical details</h2><p id="rel"></p><div class="two"><div id="ca"></div><div id="cb"></div></div>
+<details><summary>Algorithm measurements</summary><dl id="met"></dl></details></div>
+</section>
+<aside><div class="card"><div id="other" hidden></div>
+<h2>Step 1. Is this the same image?</h2><p class="note">Judge the pictures alone. Clinical details appear after you lock this step. <strong>Different images</strong> (key 3) saves and goes straight to the next pair. Left arrow goes back.</p>
+<div class="v" id="image"><button data-v="same">Same image, whole or part <span class="note">1</span></button><button data-v="related">Different pictures, but apparently one patient <span class="note">2</span></button><button data-v="different">Different images <span class="note">3</span></button><button data-v="uncertain">Cannot tell <span class="note">4</span></button></div>
+<h2>Changes you can see</h2><div id="mods"></div>
+<div class="row"><button id="lock">Lock and show clinical details</button></div>
+<div id="s2" hidden><h2>Step 2. Do the articles describe the same patient?</h2>
+<div class="v" id="patient"><button data-v="same">Compatible with one patient</button><button data-v="incompatible">Incompatible histories</button><button data-v="unknown">Not enough information</button></div>
+<div id="disw" hidden><h2>What is incompatible?</h2><div id="dis"></div><p class="note">Allow for ageing, follow-up, revised diagnoses and typing errors. One discordant item alone is recorded separately (E2).</p></div>
+<h2>Is the reuse disclosed?</h2><div class="v" id="disclosure"><button data-v="attributed">Image credited to its source</button><button data-v="cited">Earlier article cited, image not credited</button><button data-v="none">Not disclosed</button><button data-v="unknown">Cannot tell</button></div>
+<h2>Confidence</h2><div class="seg" id="confidence"><button data-v="high">High</button><button data-v="moderate">Moderate</button><button data-v="low">Low</button></div></div>
+<h2>Notes</h2><textarea id="notes"></textarea><div class="row"><button id="done">Save and go to next</button><span id="msg" class="warn" role="alert"></span></div></div></aside></main>
+<script>
+"use strict";
+const DATA=/*DATA*/null;
+const $=i=>document.getElementById(i),I=DATA.items;
+const MODS=["rotation","reflection","cropping","contrast or brightness","annotations added or removed","suspected local alteration"];
+const DIS=["age","sex","diagnosis","anatomical site or side","presentation or history","treatment or follow-up","institution or country"];
+let cur=0,mode="side",timer=0,D={},cmp=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const rev=()=>$("rev").value.trim(),key=()=>"mfcir:"+DATA.file+":"+DATA.config+":"+rev();
+function checks(host,list,field){list.forEach(t=>{const l=document.createElement("label");l.className="c";const c=document.createElement("input");c.type="checkbox";c.value=t;
+ c.onchange=()=>{const d=dec();if(!d){c.checked=false;return}const s=new Set(d[field]||[]);c.checked?s.add(t):s.delete(t);d[field]=[...s];touch(d)};l.append(c,t);$(host).append(l)})}
+checks("mods",MODS,"modifications");checks("dis",DIS,"discordant");
+function dec(){if(!rev()){$("msg").textContent="Enter your initials first.";$("rev").focus();return null}$("msg").textContent="";return D[I[cur].id]??={}}
+function touch(d){d.updated=new Date().toISOString();d.complete=isDone(d);save();draw(false)}
+function isDone(d){return d.image==="different"||!!d.locked&&!!d.image&&(!two(d)||(!!d.patient&&!!d.disclosure&&!!d.confidence&&(d.patient!=="incompatible"||(d.discordant||[]).length>0)))}
+const two=d=>d.image==="same"||d.image==="related";
+function save(){$("saved").textContent=store.set(key(),JSON.stringify(D))?"Saved in this browser":"This browser blocks saving: export JSON before closing"}
+function cat(d){if(!d||!d.image)return"";if(d.image==="different")return"F";if(d.image==="related")return"G";if(d.image!=="same")return"unresolved image";if(d.disclosure==="attributed")return"A";
+ if(d.patient==="incompatible")return(d.discordant||[]).length>=2?"E1":"E2";if(d.patient==="same")return d.disclosure==="cited"?"B":d.disclosure==="none"?"C":"D";return"D"}
+function pick(id,field){[...$(id).querySelectorAll("button")].forEach(b=>b.onclick=()=>{const d=dec();if(!d)return;
+ if(field==="image"&&d.locked&&d.image!==b.dataset.v){(d.revisions??=[]).push({at:new Date().toISOString(),from:d.image,to:b.dataset.v})}
+ d[field]=b.dataset.v;touch(d);if(field==="image"&&d.image==="different"&&!cmp)nextTodo()})}
+["image","patient","disclosure","confidence"].forEach(f=>pick(f,f));
+$("notes").oninput=()=>{const d=dec();if(!d)return;d.notes=$("notes").value;d.updated=new Date().toISOString();save()};
+$("lock").onclick=()=>{const d=dec();if(!d)return;if(!d.image){$("msg").textContent="Choose an answer in step 1 first.";return}d.locked=new Date().toISOString();touch(d)};
+$("done").onclick=()=>{const d=dec();if(!d)return;if(!d.locked&&d.image&&!two(d))d.locked=new Date().toISOString();touch(d);
+ if(!d.complete){$("msg").textContent=!d.image?"Choose an answer in step 1.":!d.locked?"Lock step 1 first.":d.patient==="incompatible"&&!(d.discordant||[]).length?"Tick what is incompatible.":"Answer every question in step 2.";return}nextTodo()};
+function go(n){const L=I.length;cur=(n+L)%L;draw(true);scrollTo(0,0)}
+function nextTodo(){const L=I.length;for(let k=1;k<=L;k++){const j=(cur+k)%L;if(todo(j)){go(j);return}}draw(false);$("msg").textContent=cmp?"All disagreements are resolved.":"Every pair in this file is reviewed. Export your JSON."}
+const todo=j=>!(D[I[j].id]||{}).complete&&(!cmp||cmp.ids.has(I[j].id));
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("todo").onclick=nextTodo;
+$("rev").onchange=()=>{$("msg").textContent="";D=JSON.parse(store.get(key())||"{}");store.set("mfcir:last",rev());draw(true)};
+$("modes").onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;view()}};$("op").oninput=view;$("lm").onchange=pts;
+function view(){[...$("modes").children].forEach(b=>b.classList.toggle("on",b.dataset.m===mode));const s=mode==="side";$("side").hidden=!s;$("one").hidden=s;$("lmw").hidden=!s;$("opw").hidden=mode!=="over";
+ clearInterval(timer);const b=$("ob");b.style.mixBlendMode=mode==="diff"?"difference":"normal";b.style.opacity=mode==="over"?$("op").value/100:1;b.style.visibility="visible";$("stack").style.isolation="isolate";
+ b.style.filter=mode==="diff"&&I[cur].metrics.inverted?"invert(1)":"none";
+ if(mode==="blink")timer=setInterval(()=>b.style.visibility=b.style.visibility==="hidden"?"visible":"hidden",600);
+ $("onecap").textContent=mode==="diff"?"Dark areas agree. Bright areas differ, or show a change of contrast.":"Image B has been turned, flipped and scaled onto image A. Flat grey marks parts of A that B does not cover."}
+function pts(){for(const[s,k]of[["sa",0],["sb",2]]){const g=$(s);g.replaceChildren();if(!$("lm").checked)continue;const im=$(s==="sa"?"ia":"ib"),r=im.clientWidth/Math.max(im.clientHeight,1);
+ I[cur].points.forEach((p,i)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","ellipse");c.setAttribute("cx",p[k]);c.setAttribute("cy",p[k+1]);c.setAttribute("rx",.012);c.setAttribute("ry",.012*r);
+ c.setAttribute("fill","none");c.setAttribute("stroke",`hsl(${i*47%360} 90% 60%)`);c.setAttribute("stroke-width","2.5");c.setAttribute("vector-effect","non-scaling-stroke");g.append(c)})}}
+addEventListener("resize",pts);$("ia").onload=$("ib").onload=pts;
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function art(h,n,a){h.replaceChildren(el("h2","Article "+n+(a.retracted?" (retracted)":"")),el("strong",a.title));const dl=el("dl"),add=(k,v)=>{if(v){dl.append(el("dt",k),v instanceof Node?v:el("dd",v))}};
+ const lk=el("dd");const L=(t,u)=>{const x=el("a",t);x.href=u;x.target="_blank";x.rel="noopener noreferrer";lk.append(x," ")};
+ if(/^10\.\d{4,9}\/\S+$/.test(a.doi))L("Publisher page","https://doi.org/"+encodeURI(a.doi));if(/^PMC\d+$/.test(a.pmcid))L("PMC","https://pmc.ncbi.nlm.nih.gov/articles/"+a.pmcid+"/");if(/^\d+$/.test(a.pmid))L("PubMed","https://pubmed.ncbi.nlm.nih.gov/"+a.pmid+"/");
+ add("Links",lk.childNodes.length?lk:null);add("Published",[a.journal,a.date].filter(Boolean).join(", "));add("Authors",a.authors.join(", "));add("Countries",a.countries.join(", "));
+ add(a.linked_case?"Patient":"Patients mentioned",a.patients.map(p=>[p.age!=null?p.age+" y":"",p.sex||""].filter(Boolean).join(" ")).filter(Boolean).join("; ")||"not extracted, read the text");
+ add("Figure",a.label);add("Caption",a.caption);add("Side named in caption",a.laterality.join(", "));add("Attribution wording",a.attribution.join(" | "));h.append(dl);
+ if(a.abstract){const d=el("details");d.append(el("summary","Abstract"),el("div",a.abstract,"txt"));h.append(d)}if(a.case_text){const d=el("details");d.open=true;d.append(el("summary","Case description"),el("div",a.case_text,"txt"));h.append(d)}}
+function draw(full){const it=I[cur],d=D[it.id]||{};if(full){$("ia").src=it.a;$("ib").src=it.b;$("oa").src=it.a2;$("ob").src=it.b2;art($("ca"),"A",it.A);art($("cb"),"B",it.B);
+ const l=it.links,y=x=>x===null?"not known":x?"yes":"no";$("rel").textContent=`${!l.order_known?"Publication order: not distinguishable from the recorded dates.":"Earlier article: "+(l.earlier===it.A.id?"A":"B")+"."} Shared authors: ${l.authors_known?(l.shared_authors.length||"none"):"not known"}. Later article cites the earlier one: ${y(l.later_cites_earlier)}. Months apart: ${l.months_apart??"not known"}.`+(it.cluster&&it.cluster.articles>2?` This image appears in ${it.cluster.articles} articles${it.cluster.stock?", so check whether it is a stock or template image":""}.`:"");
+ const m=$("met");m.replaceChildren();for(const[k,v]of Object.entries(it.metrics))m.append(el("dt",k.replaceAll("_"," ")),el("dd",String(v??"not computed")));view();pts()}
+ for(const f of["image","patient","disclosure","confidence"])[...$(f).querySelectorAll("button")].forEach(b=>{b.classList.toggle("on",d[f]===b.dataset.v);b.setAttribute("aria-pressed",d[f]===b.dataset.v)});
+ [...$("mods").querySelectorAll("input")].forEach(c=>c.checked=(d.modifications||[]).includes(c.value));[...$("dis").querySelectorAll("input")].forEach(c=>c.checked=(d.discordant||[]).includes(c.value));
+ if(document.activeElement!==$("notes")||full)$("notes").value=d.notes||"";const open=!!d.locked||!!cmp;$("ctx").hidden=!open;$("lock").disabled=!!d.locked;$("s2").hidden=!open||(!!d.image&&!two(d));$("disw").hidden=d.patient!=="incompatible";
+ $("pid").textContent=`Pair ${cur+1} of ${I.length}`;const T=cmp?I.filter(x=>cmp.ids.has(x.id)):I;$("prog").textContent=`${T.filter(x=>(D[x.id]||{}).complete).length} of ${T.length} ${cmp?"disagreements resolved":"reviewed"}`;
+ const o=$("other");o.hidden=!cmp;if(cmp){o.replaceChildren(el("h2","Independent decisions"));cmp.sets.forEach(s=>{const x=s.decisions[it.id];o.append(el("p",x?`${s.reviewer}: ${cat(x)||"incomplete"}. Image ${x.image||"-"}, patient ${x.patient||"-"}, disclosure ${x.disclosure||"-"}. ${(x.discordant||[]).join(", ")} ${x.notes||""}`:`${s.reviewer}: not reviewed`))})}}
+function dl(n,t,s){const a=el("a");a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const out=()=>({file:DATA.file,config:DATA.config,reviewer:rev(),exported:new Date().toISOString(),decisions:D});
+$("ej").onclick=()=>{if(dec0())dl(`${DATA.file}_${rev()}.json`,"application/json",JSON.stringify(out(),null,1))};
+$("ec").onclick=()=>{if(!dec0())return;const q=v=>{let s=Array.isArray(v)?v.join("; "):String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replaceAll('"','""')+'"'};
+ const h=["pair","article_a","article_b","reviewer","category","image","modifications","patient","discordant","disclosure","confidence","notes","complete","locked","updated"];
+ dl(`${DATA.file}_${rev()}.csv`,"text/csv",[h.join(","),...I.filter(x=>D[x.id]).map(x=>{const d=D[x.id];return[x.id,x.A.id,x.B.id,rev(),cat(d),d.image,d.modifications,d.patient,d.discordant,d.disclosure,d.confidence,d.notes,!!d.complete,d.locked,d.updated].map(q).join(",")})].join("\n"))};
+function dec0(){if(!rev()){$("msg").textContent="Enter your initials first.";return false}return true}
+let want="";$("imp").onclick=()=>{want="imp";$("file").click()};$("cmp").onclick=()=>{want="cmp";$("file").click()};
+$("file").onchange=async e=>{const fs=[...e.target.files];e.target.value="";try{const S=(await Promise.all(fs.map(f=>f.text()))).map(t=>JSON.parse(t));
+ if(S.some(s=>s.file!==DATA.file||!s.decisions||typeof s.decisions!=="object")){$("msg").textContent=`These decisions belong to another file. This one is ${DATA.file}.`;return}
+ if(want==="imp"){if(S.length!==1){$("msg").textContent="Choose one JSON file to resume.";return}$("rev").value=S[0].reviewer;D=S[0].decisions;save();draw(true);return}
+ if(S.length!==2||S[0].reviewer===S[1].reviewer){$("msg").textContent="Choose two JSON files, one from each reviewer.";return}
+ const ids=new Set(I.filter(x=>{const a=S[0].decisions[x.id],b=S[1].decisions[x.id];return a&&b&&a.complete&&b.complete&&cat(a)!==cat(b)}).map(x=>x.id));cmp={sets:S,ids};$("rev").value="consensus";D=JSON.parse(store.get(key())||"{}");
+ if(!ids.size){cmp=null;$("msg").textContent="The two reviewers agree on every pair they both completed.";draw(true);return}go(I.findIndex(x=>ids.has(x.id)))}catch(err){$("msg").textContent="That file is not a valid review export."}};
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const n={1:"same",2:"related",3:"different",4:"uncertain"}[e.key];
+ if(n)$("image").querySelector(`[data-v=${n}]`).click();else if(e.key==="ArrowRight")go(cur+1);else if(e.key==="ArrowLeft")go(cur-1)});
+$("rev").value=store.get("mfcir:last")||"";if($("rev").value==="consensus")$("rev").value="";if(rev())D=JSON.parse(store.get(key())||"{}");draw(true);
+</script></body></html>

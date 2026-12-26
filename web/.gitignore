@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+data/
+research/*.jpg
+test-results/
+playwright-report/
+shots/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.dev.vars
+.DS_Store
+cloudflare-env.d.ts
+*.log

@@ -1,0 +1,58 @@
+# MedForensics-CIR configuration. Every threshold used by the pipeline lives here.
+# Values under "verify" were set on a development split and must be re-frozen on your
+# own corpus with `python -m mfcir validate` before any screening result is reported.
+seed: 20261224
+data_dir: data            # everything the pipeline writes goes here
+workers: 0                # 0 = CPU count minus 2 (min 1)
+
+work_side: 800            # longest side (px) used for verification
+index_side: 512           # longest side (px) used for retrieval features
+min_side: 96              # panels with a shorter side are excluded (reason logged)
+natural_limit: 0.45       # blocks with a larger share of flat background count as text or graphics
+min_natural_keypoints: 12 # fewer than this: panel set aside as "no_texture"
+max_megapixels: 120       # larger files are refused, reason logged
+
+retrieval:
+  max_keypoints: 160      # indexed keypoints per panel (spatially balanced)
+  k: 24                   # neighbours per descriptor
+  ratio: 0.80             # distance relative to the k-th neighbour
+  abs_dist: 0.35          # always accept below this RootSIFT distance
+  min_votes: 6            # geometrically consistent votes needed
+  top_n: 15               # candidates kept per panel (local channel)
+  hash_radius: 18         # Hamming radius on the 128-bit pHash+dHash code
+  hash_top_n: 10          # candidates kept per panel (hash channel)
+  variants: [orig, mirror, invert, mirror_invert]
+  shard_descriptors: 8000000    # descriptors per index shard (bounds memory)
+  cell_size: 300          # average descriptors per coarse cell (up to 65,536 cells)
+  nprobe: 12              # cells searched per descriptor
+  hash_below_keypoints: 60  # the hash channel is used only for panels with fewer keypoints
+  restrict_to_design: true  # compare index articles with earlier ones inside the look-back only
+  exact_below: 50000      # use exact search when a shard is smaller than this
+  include_within_article: false
+
+verify:
+  max_keypoints: 1500
+  ratio: 0.80
+  ransac_px: 4.0
+  min_inliers: 10         # below this the pair is rejected without registration
+  block: 32               # registered-agreement block size (px)
+  # decision tiers (see docs/methodology.md at the repository root)
+  natural_limit: 0.50     # same test for the registered comparison
+  strong_ncc: 0.70
+  strong_frac: 0.60
+  strong_blocks: 12
+  strong_inliers: 15
+  review_ncc: 0.45
+  review_blocks: 8
+  min_support: 0.25       # matching points per compared block; shared forms match at a few printed marks only
+  max_conflict: 0.25      # more of the visible content than this differs: same layout, other image
+
+study:                    # who counts; does not affect detection
+  index_start: "2018-01"  # index (later) articles first published in this period
+  index_end: "2026-12"
+  lookback_months: 60     # the earlier article must fall within this window
+  lookback_sensitivity: [36]
+  require_caption: true   # figures without a caption (author portraits, logos, visual abstracts) are left out
+  exclude_retracted: true # either article already retracted: not reviewed, not counted
+
+hub_articles: 5           # clusters spanning more articles than this are flagged as possible stock/template images
