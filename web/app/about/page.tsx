@@ -7,7 +7,7 @@ export default function Colophon() {
     <div className="wrap text-center">
       <h1 className="title">Colophon</h1>
       <div className="column space-y-block text-large text-balance">
-        <p>{site.name} is led by <a className="link" href={lead.link} rel="noopener">{lead.name}</a> in collaboration with <a className="link" href={collaborator.link} rel="noopener">{collaborator.name}</a>, with the help of <a className="link" href={tech.link} rel="noopener">{tech.name}</a> as technical lead.</p>
+        <p>{site.name} is made by <a className="link" href={lead.link} rel="noopener">{lead.name}</a>, <a className="link" href={collaborator.link} rel="noopener">{collaborator.name}</a> and <a className="link" href={tech.link} rel="noopener">{tech.name}</a>.</p>
         <p>It is an independent project, neither run nor endorsed by any university, hospital, journal or publisher. All articles come from PubMed Central, and the images belong to their authors or publishers, under the licence given on each plate.</p>
         <p>The site shows where the same image has been printed in two articles. There are many legitimate reasons for that, and nothing here is a finding or an allegation of misconduct, plagiarism or fraud. Categories, notes and statistics are made in part by AI, can contain errors and are not professional advice.</p>
         <p><a className="link" href={site.contact} rel="noopener">Contact us</a></p>
