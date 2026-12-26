@@ -9,6 +9,8 @@ export const site = {
   team,
   /** Where "Contact us" leads. */
   contact: "https://x.com/Adel_Arezki_",
+  /** The source code and the data, which are not downloadable from the site itself. */
+  repo: "https://github.com/samoula007/dejavu",
   /** The paper or preprint to cite, once there is one. Shown at the foot of the colophon. */
   citation: null as string | null,
   /** Address of the registered protocol, or null to leave it out. */

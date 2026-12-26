@@ -48,12 +48,6 @@ export async function findMatches(f: Filters) {
 }
 
 /** Takes the database as an argument because it runs while the response is already streaming, outside the request. */
-export async function exportRows(DB: Env["DB"], f: Filters, limit: number, offset: number) {
-  const w = where(f);
-  return (await DB.prepare(`SELECT m.id,m.no,m.note,m.tier,m.status,m.verdict,m.kind,m.json,e.json ej,l.json lj FROM matches m JOIN articles e ON e.id=m.earlier JOIN articles l ON l.id=m.later ${w.sql} ORDER BY ${ORDER[f.sort]} LIMIT ? OFFSET ?`)
-    .bind(...w.params, limit, offset).all<{ id: string; no: number; note: string | null; tier: Tier; status: Status; verdict: string | null; kind: Kind | null; json: string; ej: string; lj: string }>()).results;
-}
-
 export interface FullMatch { m: ImportedMatch; no: number; kind: Kind | null; verdict: Verdict | null; status: Status; note: string | null; earlier: Article; later: Article; groupArticles: number; groupMatches: number }
 export const getMatch = cache(async (id: string): Promise<FullMatch | null> => {
   if (!/^\d+-\d+$/.test(id)) return null;

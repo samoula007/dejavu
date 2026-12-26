@@ -8,6 +8,7 @@ import { EMPTY, href, PAGE_SIZE, parseFilters, toQuery, type Filters, type RawPa
 import { PART, partAt, partTitle } from "@/lib/parts";
 import type { Status } from "@/lib/types";
 import { gap, num, plural } from "@/lib/words";
+import { site } from "@/site.config";
 
 export const metadata: Metadata = { title: "Plates", description: "Every flagged pair of images, searchable by title, author, journal, DOI and PMCID.", alternates: { canonical: "/findings" } };
 
@@ -28,7 +29,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
           <p className="data" aria-live="polite">{plural(r.total, "plate")}{r.total > 0 && reviewed(r.facets.status, r.total, f.status.length > 0)}</p>
           <div className="flex flex-wrap items-center gap-x-5">
             <nav aria-label="View" className="flex gap-x-5">{(["gallery", "table"] as const).map((v) => <Link key={v} prefetch={false} scroll={false} href={href({ ...f, view: v, page: 1 })} aria-current={f.view === v ? "true" : undefined} className={view}>{v === "gallery" ? "Images" : "Table"}</Link>)}</nav>
-            {r.total > 0 && <a className="link flex min-h-11 items-center" href={`/findings/export.csv${list ? `?${list}` : ""}`} download>CSV</a>}
+            <a className="link flex min-h-11 items-center" href={site.repo} rel="noopener">Data on GitHub</a>
           </div>
         </div>
         {f.article && <p className="pb-block text-center">These involve <Link className="link" href={`/article/${f.article}`}>{f.article}</Link>. <Link className="link" href={href({ ...f, article: "", page: 1 })}>Show all articles</Link></p>}

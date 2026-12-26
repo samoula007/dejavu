@@ -36,14 +36,27 @@ test("list: search and filter, share the URL, step through matches, come back", 
   await expect(page).toHaveURL(/change=mirrored/);
 });
 
-test("match: the button draws what matches and hides it again", async ({ page }) => {
+test("match: landmarks, the four ways to lay one image on the other, zoom, then side by side again", async ({ page }) => {
   await page.goto("/match/3542344-3588100");
-  const features = page.getByTestId("features");
+  const features = page.getByTestId("features"), stack = page.getByTestId("stack"), mode = (name: string) => page.getByRole("radio", { name });
   await expect(features).toHaveCount(0);
-  await page.getByRole("button", { name: "Compare" }).click();
+  await page.getByRole("checkbox", { name: /landmarks/ }).check();
   await expect(features.locator("circle").first()).toBeAttached();
-  await page.getByRole("button", { name: "Compare" }).click();
+  await page.getByRole("checkbox", { name: "Line them up" }).check();
   await expect(features).toHaveCount(0);
+  for (const name of ["Two inks", "Overlay", "Slider", "Blink"]) {
+    await mode(name).check();
+    await expect(stack.locator("img").first()).toBeAttached();
+  }
+  await mode("Overlay").check();
+  await expect(page.getByRole("slider", { name: /Fade/ })).toBeVisible();
+  await mode("Slider").check();
+  await expect(page.getByRole("slider", { name: /dividing line/ })).toBeVisible();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.getByRole("button", { name: /^150%/ })).toBeVisible();
+  await mode("Side by side").check();
+  await expect(stack).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^100%/ })).toBeDisabled();
   await page.locator('a[href^="/article/"]').first().click();
   await expect(page.getByRole("heading", { level: 2, name: /this article/ })).toBeVisible();
 });
@@ -61,7 +74,7 @@ test("list: drag across the years, and arrow keys leaf through the plates", asyn
   await expect(page.getByText(/^2 of /)).toBeVisible();
 });
 
-test("parts: from the contents to a classified plate, its reasons and the CSV", async ({ page, request }) => {
+test("parts: from the contents to a classified plate and its reasons", async ({ page }) => {
   await page.goto("/");
   const row = page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: /Different descriptions/ }), n = Number((await row.locator(".data").innerText()).replace(/\D/g, ""));
   await row.click();
@@ -71,8 +84,6 @@ test("parts: from the contents to a classified plate, its reasons and the CSV", 
   await first(page).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Different descriptions");
   await expect(page.getByText(/^Classified by/)).toBeVisible();
-  const csv = await (await request.get(`${API}/findings/export.csv?cat=rep`)).text();
-  expect(csv.match(/^\d+-\d+,Two editions,/gm)!.length).toBe(csv.match(/^\d+-\d+,/gm)!.length);
 });
 
 test("index: a journal leads to its plates", async ({ page }) => {
@@ -94,11 +105,12 @@ test("no page scrolls sideways or logs an error", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("table and CSV agree with the count", async ({ page, request }) => {
+test("the table agrees with the count, and the data is only on GitHub", async ({ page, request }) => {
   await page.goto("/findings?cat=rep&view=table");
   const n = await total(page);
   await expect(page.getByRole("row")).toHaveCount(Math.min(n, 100) + 1);
-  expect((await (await request.get(`${API}/findings/export.csv?cat=rep`)).text()).match(/^\d+-\d+,/gm)).toHaveLength(n);
+  await expect(page.getByRole("link", { name: "Data on GitHub" })).toHaveAttribute("href", /github\.com/);
+  expect((await request.get(`${API}/findings/export.csv`)).status()).toBe(404);
 });
 
 test("empty lists, odd input, pages past the end, unknown addresses", async ({ page, request }) => {
