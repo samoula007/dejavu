@@ -1,8 +1,9 @@
 import type { Article, ImportedMatch } from "@/lib/types";
+import { licenceName } from "@/lib/licences";
 import { patient } from "@/lib/words";
 
 /** Only what the viewer needs goes to the browser. */
-export const slim = (m: ImportedMatch) => ({ id: m.id, earlier: m.earlier, later: m.later, points: m.points, moving: m.moving, tone: m.tone });
+export const slim = (m: ImportedMatch) => ({ id: m.id, withheld: m.withheld, earlier: m.earlier, later: m.later, points: m.points, moving: m.moving, tone: m.tone });
 
 /** The study stores shared authors as "surname initial", for example "abiko k". */
 function key(n: string) { const p = n.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim().split(/\s+/); return p.length > 1 ? `${p.at(-1)} ${p[0]![0]}` : (p[0] ?? ""); }
@@ -13,6 +14,6 @@ export function AuthorNames({ a, shared }: { a: Article; shared: string[] }) {
 }
 export function Originals({ a, centred }: { a: Article; centred?: boolean }) {
   const c = "link inline-flex min-h-7 items-center";
-  return <p className={`flex flex-wrap gap-x-4 ${centred ? "justify-center" : ""}`}>{a.doi && <a className={c} href={`https://doi.org/${a.doi}`} rel="noopener">Published version</a>}<a className={c} href={`https://pmc.ncbi.nlm.nih.gov/articles/${a.id}/`} rel="noopener">{a.id}</a><span className="inline-flex min-h-7 items-center text-mute">{a.license.startsWith("CC") ? <a className="link" href="https://creativecommons.org/share-your-work/cclicenses/" rel="license noopener">{a.license}</a> : `Licence ${a.license}`}</span></p>;
+  return <p className={`flex flex-wrap gap-x-4 ${centred ? "justify-center" : ""}`}>{a.doi && <a className={c} href={`https://doi.org/${a.doi}`} rel="noopener">Published version</a>}<a className={c} href={`https://pmc.ncbi.nlm.nih.gov/articles/${a.id}/`} rel="noopener">{a.id}</a><span className="inline-flex min-h-7 items-center text-mute">{a.licenseUrl ? <a className="link" href={a.licenseUrl} rel="license noopener">{licenceName(a.licenseUrl)}</a> : a.license.startsWith("CC") ? `${a.license}, version not stated` : "No open licence stated"}</span></p>;
 }
 export const patients = (a: Article) => (a.patients.length ? `Patient${a.patients.length > 1 ? "s" : ""}: ${a.patients.map(patient).join("; ")}` : null);

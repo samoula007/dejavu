@@ -14,7 +14,7 @@ CREATE TABLE matches(
   e_img TEXT NOT NULL, l_img TEXT NOT NULL, e_ratio REAL NOT NULL, l_ratio REAL NOT NULL,
   months REAL, n_shared INTEGER, keypoints INTEGER NOT NULL,
   cropped INTEGER NOT NULL, rotated INTEGER NOT NULL, mirrored INTEGER NOT NULL, stretched INTEGER NOT NULL, inverted INTEGER NOT NULL, none INTEGER NOT NULL,
-  grp INTEGER, grp_articles INTEGER NOT NULL, json TEXT NOT NULL);
+  grp INTEGER, grp_articles INTEGER NOT NULL, withheld TEXT, json TEXT NOT NULL);
 CREATE INDEX m_points ON matches(keypoints DESC, rid);
 CREATE INDEX m_part ON matches(part, keypoints DESC, rid);
 CREATE INDEX m_year ON matches(l_year);

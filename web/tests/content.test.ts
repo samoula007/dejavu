@@ -6,6 +6,7 @@ import { ContentError, parseContent, type Known } from "../lib/content.ts";
 import type { Verdict } from "../lib/parts.ts";
 import { ORDER, parseFilters, toQuery, where, type RawParams } from "../lib/filters.ts";
 import { buildSite } from "../lib/site-data.ts";
+import { creditIn, licenceName, licenceUrl, restricted } from "../lib/licences.ts";
 import { article, facts, match } from "./helpers.ts";
 
 const articles = new Map([
@@ -68,9 +69,53 @@ describe("content.yaml", () => {
   });
 });
 
+describe("rights and review", () => {
+  const image = (b: ReturnType<typeof build>, id: string) => b.db.prepare("SELECT e_img,l_img,withheld,json FROM matches WHERE id=?").get(id) as { e_img: string; l_img: string; withheld: string | null; json: string };
+  const freeze = csvOf({ id: "1-2", final_category: "1", validation_reason: "One scan." }, { id: "3-4", final_category: "5", validation_reason: "One report." });
+  it("keeps the model's own \"different descriptions\" off the site until a person has checked them, without renumbering", () => {
+    const b = build("", freeze), no = (x: typeof b, id: string) => x.db.prepare("SELECT no FROM matches WHERE id=?").get(id)?.no;
+    expect([b.ids(), b.site.pending]).toEqual([["3-4", "1-3"], ["1-2"]]);
+    const back = build("reviewed: [1-2]", freeze);
+    expect([back.ids(), back.site.pending, no(back, "3-4")]).toEqual([["1-2", "3-4", "1-3"], [], no(b, "3-4")]);
+    expect(back.db.prepare("SELECT judge FROM matches WHERE id='1-2'").get()!.judge).toBe("both");
+    expect(build("category:\n  1-2: r1", freeze).ids()).toContain("1-2");
+    expect(() => parseContent("reviewed: [PMC1]", known)).toThrow("match IDs only");
+  });
+  it("serves no adaptation of an image under a no-derivatives licence", () => {
+    const b = build("");
+    const keys = (id: string) => { const m = JSON.parse(image(b, id).json); return [m.earlier.aligned.key, m.later.aligned.key]; };
+    expect([keys("1-3"), keys("3-4")]).toEqual([["", ""], ["", ""]]);
+    expect(keys("1-2").every(Boolean)).toBe(true);
+    expect([image(b, "1-3").e_img !== "", b.site.images.has(""), b.site.images.size]).toEqual([true, false, 8]);
+  });
+  it("withholds images whose licence is unclear or whose caption names another owner", () => {
+    const a = new Map(articles).set("PMC2", article("PMC2", { license: "other" }));
+    const made = (list: typeof matches, arts = articles) => buildSite(list, new Map(arts), facts, parseContent("", known), "2026-01-01");
+    expect(made(matches, a)).toMatchObject({ unlicensed: 1, withheld: 0 });
+    const owned = match("1-2", "PMC1", "PMC2"); owned.later.caption = "A scan. Reprinted with permission from Smith et al.";
+    const free = match("1-2", "PMC1", "PMC2"); free.later.caption = "A scan. Reproduced from Smith et al. under CC BY 4.0.";
+    expect([made([owned]).unlicensed, made([owned]).images.size, made([free]).unlicensed]).toEqual([1, 0, 0]);
+  });
+  it("keeps a private image off every plate, also when the private plate is waiting for review", () => {
+    const shared = match("3-4", "PMC1", "PMC4"), secret = match("1-2", "PMC1", "PMC2"); shared.earlier.img = secret.earlier.img;
+    const site = buildSite([secret, shared], new Map(articles), facts, parseContent("private: [1-2]", known), "2026-01-01", parseFreeze(freeze, known.matches));
+    expect([site.pending, site.withheld, site.images.size]).toEqual([["1-2"], 1, 0]);
+  });
+  it.each([
+    ["https://creativecommons.org/licenses/by-nc-nd/4.0/", "https://creativecommons.org/licenses/by-nc-nd/4.0/", "CC BY-NC-ND 4.0"],
+    ["http://creativecommons.org/licenses/by/3.0/us", "https://creativecommons.org/licenses/by/3.0/", "CC BY 3.0"],
+    ["Creative Commons Attribution-NonCommercial 4.0 International License", "https://creativecommons.org/licenses/by-nc/4.0/", "CC BY-NC 4.0"],
+  ])("reads the exact licence in %j", (text, url, name) => { expect([licenceUrl(text), licenceName(url)]).toEqual([url, name]); });
+  it("finds printed credits, not patient consent", () => {
+    expect(creditIn("Smear with schistocytes. Images courtesy of Dr. Peter Pytel. Bar 5 mm.")).toBe("Images courtesy of Dr. Peter Pytel.");
+    expect(creditIn("A rash. Permission was obtained from the patient. The mass was taken from the left lobe.")).toBe("");
+    expect([licenceUrl("All rights reserved"), restricted("Copyright © 2023 Smith"), restricted("Reproduced under CC BY 4.0, with permission")]).toEqual([null, true, false]);
+  });
+});
+
 describe("the final classification", () => {
   const seen = "Fig. 1 matches Fig. 2. A describes a 24-year-old woman, B a 60-year-old man. Both show the same radiograph.";
-  const file = csvOf({ id: "1-2", final_category: "1", validation_reason: seen, previous_reviewer: "AA" }, { id: "1-3", final_category: "8", human_false_review: "8" }, { id: "3-4", final_category: "5", validation_reason: "One report in two languages.", pmc_A: "PMC4" });
+  const file = csvOf({ id: "1-2", final_category: "1", validation_reason: seen, previous_reviewer: "AA", final_source: "Unchanged third-pass baseline" }, { id: "1-3", final_category: "8", human_false_review: "8" }, { id: "3-4", final_category: "5", validation_reason: "One report in two languages.", pmc_A: "PMC4" });
   const row = (b: ReturnType<typeof build>, id: string) => { const r = b.db.prepare("SELECT part,kind,verdict FROM matches WHERE id=?").get(id)!; return { ...r, verdict: JSON.parse(r.verdict as string) } as Record<string, unknown> & { verdict: Verdict }; };
   it("sorts the plates into parts, in the study's order", () => {
     const b = build("hide: [part fal]", file);
@@ -86,7 +131,7 @@ describe("the final classification", () => {
   });
   it("counts the review from the file", () => { expect(parseFreeze(file, known.matches).review).toMatchObject({ pairs: 3, byEye: 2, first: 1, blind: 2, recheck: 1, recovered: 0 }); });
   it("holds back whatever still needs a check, unless content.yaml names it", () => {
-    const flagged = csvOf({ id: "1-2", final_category: "1", validation_reason: seen, context_review_flag: "Check conflicting assignments" }, { id: "1-3", final_category: "4", validation_reason: "Fig. 1 and Fig. 2 appear to share the scan." }, { id: "3-4", final_category: "4", validation_reason: seen, limitation: "Exact image identity remains uncertain." });
+    const flagged = csvOf({ id: "1-2", final_category: "1", validation_reason: seen, final_source: "AA Step 1", context_review_flag: "Check conflicting assignments" }, { id: "1-3", final_category: "4", validation_reason: "Fig. 1 and Fig. 2 appear to share the scan." }, { id: "3-4", final_category: "4", validation_reason: seen, limitation: "Exact image identity remains uncertain." });
     expect([build("", flagged).ids(), build("", flagged).site.held, build("show: [1-2]", flagged).ids()]).toEqual([[], 3, ["1-2"]]);
   });
   it("prints no sentence that judges the authors, and no internal codes", () => {

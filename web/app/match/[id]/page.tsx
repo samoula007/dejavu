@@ -19,7 +19,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
   // From a filtered list the neighbours follow that list, otherwise all plates in their usual order.
   const list = typeof sp.list === "string" ? sp.list : "", f = parseFilters(Object.fromEntries(new URLSearchParams(list))), given = Number(sp.n);
   let n = Number.isInteger(given) && given > 0 ? given : 0, near = n ? await neighbours(f, n) : null, filter = toQuery(f);
-  if (near?.current !== id) { filter = ""; n = r.no; near = await neighbours(EMPTY, n); }
+  if (near?.current !== id) { filter = ""; n = r.at; near = await neighbours(EMPTY, n); }
   const step = (to: string, at: number) => (filter ? `/match/${to}?${new URLSearchParams({ list: filter, n: String(at) })}` : `/match/${to}`), c = "flex h-11 w-11 items-center justify-center text-link";
   const nav = (
     <nav aria-label="Plates" className="mt-section flex justify-center gap-4">

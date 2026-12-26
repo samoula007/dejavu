@@ -10,7 +10,7 @@ export interface Patient { age: number | null; sex: string | null }
 export interface Article {
   id: string; title: string; journal: string; date: string; year: number;
   doi: string | null; pmid: string | null; authors: string[]; countries: string[];
-  license: string; abstract: string | null; patients: Patient[];
+  license: string; /** Address of the exact licence, when PubMed Central gives one. */ licenseUrl?: string | null; abstract: string | null; patients: Patient[];
 }
 
 /** One published image and its size in pixels. `key` names the file in the image store. */
@@ -22,10 +22,12 @@ export interface Img { key: string; w: number; h: number }
  */
 export interface Tone { fixedMean: number; fixedSd: number; movingMean: number; movingSd: number; correlation: number }
 
-export interface Side { article: string; label: string; caption: string; img: Img; aligned: Img }
+export interface Side { article: string; label: string; caption: string; img: Img; aligned: Img; /** Credit or permission printed with the figure. */ credit?: string }
+/** Why a plate has no images. */
+export type Withheld = "privacy" | "licence";
 
 export interface ImportedMatch {
-  id: string; tier: Tier;
+  id: string; tier: Tier; withheld?: Withheld;
   earlier: Side; later: Side;
   /** Which side was warped onto the other. */
   moving: "earlier" | "later";

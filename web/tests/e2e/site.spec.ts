@@ -24,20 +24,21 @@ test("list: search and filter, share the URL, step through matches, come back", 
   await page.getByRole("searchbox").fill("cureus");
   await expect(page).toHaveURL(/q=cureus/);
   await expect.poll(() => total(page)).toBeLessThan(mirrored);
-  const n = await total(page), of = (i: number) => page.getByText(`${i} of ${n.toLocaleString("en-US")}`, { exact: true });
+  const n = await total(page), plate = page.getByRole("heading", { level: 1, name: /^Plate [\d,]+$/ });
   await page.goto(page.url());
   expect(await total(page)).toBe(n);
   await first(page).click();
-  await expect(of(1)).toBeVisible();
+  await expect(plate).toBeVisible();
+  await expect(page).toHaveURL(/[?&]n=1(&|$)/);
   await page.getByRole("link", { name: "Next plate" }).click();
-  await expect(of(2)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]n=2(&|$)/);
   await page.goBack();
   await page.goBack();
   await expect(page).toHaveURL(/change=mirrored/);
 });
 
-test("match: landmarks, the four ways to lay one image on the other, zoom, then side by side again", async ({ page }) => {
-  await page.goto("/match/3542344-3588100");
+test("match: landmarks, the four ways to lay one image on the other, zoom, then side by side again", async ({ page, isMobile }) => {
+  await page.goto("/match/6662334-6704618");
   const features = page.getByTestId("features"), stack = page.getByTestId("stack"), mode = (name: string) => page.getByRole("radio", { name });
   await expect(features).toHaveCount(0);
   await page.getByRole("checkbox", { name: /landmarks/ }).check();
@@ -52,11 +53,11 @@ test("match: landmarks, the four ways to lay one image on the other, zoom, then 
   await expect(page.getByRole("slider", { name: /Fade/ })).toBeVisible();
   await mode("Slider").check();
   await expect(page.getByRole("slider", { name: /dividing line/ })).toBeVisible();
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  await expect(page.getByRole("button", { name: /^150%/ })).toBeVisible();
+  // Phones pinch instead: they have no zoom buttons.
+  if (!isMobile) { await page.getByRole("button", { name: "Zoom in" }).click(); await expect(page.getByRole("button", { name: /^150%/ })).toBeVisible(); }
   await mode("Side by side").check();
   await expect(stack).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^100%/ })).toBeDisabled();
+  if (!isMobile) await expect(page.getByRole("button", { name: /^100%/ })).toBeDisabled();
   await page.locator('a[href^="/article/"]').first().click();
   await expect(page.getByRole("heading", { level: 2, name: /this article/ })).toBeVisible();
 });
@@ -69,9 +70,10 @@ test("list: drag across the years, and arrow keys leaf through the plates", asyn
   await expect(page).toHaveURL(isMobile ? /from=2024&to=2024/ : /from=2018&to=2020/);
   await expect.poll(() => total(page)).toBeLessThan(all);
   await first(page).click();
-  await expect(page.getByText(/^1 of /)).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByText(/^2 of /)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]n=1(&|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: /^Plate/ })).toBeVisible();
+  // The keys work once the page has come alive, which can take a moment.
+  await expect(async () => { if (!/[?&]n=2(&|$)/.test(page.url())) await page.keyboard.press("ArrowRight"); await expect(page).toHaveURL(/[?&]n=2(&|$)/, { timeout: 4000 }); }).toPass({ timeout: 25000 });
 });
 
 test("parts: from the contents to a classified plate and its reasons", async ({ page }) => {
@@ -82,8 +84,9 @@ test("parts: from the contents to a classified plate and its reasons", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Different descriptions");
   expect(await total(page)).toBe(n);
   await first(page).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Different descriptions");
-  await expect(page.getByText(/^Classified by/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Plate/);
+  await expect(page.locator("main").getByRole("link", { name: "Different descriptions" })).toBeVisible();
+  await expect(page.getByText(/Classified by hand/)).toBeVisible();
 });
 
 test("index: a journal leads to its plates", async ({ page }) => {
@@ -98,7 +101,7 @@ test("no page scrolls sideways or logs an error", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  for (const p of ["/", "/findings", "/findings?view=table", "/journals", "/match/3542344-3588100", "/statistics", "/method", "/about"]) {
+  for (const p of ["/", "/findings", "/findings?view=table", "/journals", "/match/6662334-6704618", "/statistics", "/method", "/about", "/corrections"]) {
     await page.goto(p, { waitUntil: "load" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
@@ -122,4 +125,25 @@ test("empty lists, odd input, pages past the end, unknown addresses", async ({ p
   for (const p of ["/nothing", "/match/1-1", "/article/PMC1"]) expect((await page.goto(p))!.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("nothing at this address");
   expect((await request.get(`${API}/images/full/000000000000000000000000.webp`)).status()).toBe(404);
+});
+
+test("rights: exact licence, notice above the images, side by side only under a no-derivatives licence", async ({ page }) => {
+  await page.goto("/match/6049849-6069045");
+  await expect(page.locator('a[rel~="license"]').first()).toHaveAttribute("href", /creativecommons\.org\/licenses\/[a-z-]+\/\d\.\d\/$/);
+  await expect(page.getByRole("radio")).toHaveCount(1);
+  await expect(page.getByRole("checkbox", { name: "Line them up" })).toHaveCount(0);
+  const notice = (await page.getByText(/It is not a finding of misconduct by anyone/).boundingBox())!, image = (await page.locator("[data-pane]").first().boundingBox())!;
+  expect(notice.y + notice.height).toBeLessThanOrEqual(image.y);
+  await expect(page.getByRole("link", { name: /ask for removal/ })).toHaveAttribute("href", /^mailto:.+subject=Plate%208/);
+});
+
+test("rights: no image without a clear licence, printed credit at the top, unchecked plates are gone", async ({ page }) => {
+  await page.goto("/match/1529359-3003013");
+  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.getByText(/could not confirm that its licence/).first()).toBeVisible();
+  await page.goto("/match/4032132-4581141");
+  await expect(page.getByText(/^Printed with the later image: .*courtesy/)).toBeVisible();
+  expect((await page.goto("/match/4546377-6198620"))!.status()).toBe(404);
+  await page.goto("/corrections");
+  await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
 });

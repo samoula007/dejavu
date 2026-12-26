@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { ContentError, parseContent } from "../lib/content.ts";
 import { createHash } from "node:crypto";
 import { FreezeError, parseFreeze } from "../lib/freeze.ts";
+import type { Rights } from "../lib/licences.ts";
 import { PART, type Category } from "../lib/parts.ts";
 import { buildSite } from "../lib/site-data.ts";
 import type { Frame } from "../lib/statistics.ts";
@@ -49,7 +50,9 @@ try {
     };
     c.close();
   }
-  const site = buildSite(matches(), articles, facts, content, new Date().toLocaleDateString("sv-SE"), freeze, frame);
+  if (!existsSync("licences.json")) throw new FreezeError(["no licences.json. Run: node --no-warnings scripts/licences.ts"]);
+  const rights = JSON.parse(readFileSync("licences.json", "utf8")) as Record<string, Rights>;
+  const site = buildSite(matches(), articles, facts, content, new Date().toLocaleDateString("sv-SE"), freeze, frame, rights);
   writeFileSync(join(out, "site.sql"), site.sql.join("\n") + "\n");
   rmSync(join(out, "public.sql"), { force: true });
   const tmp = join(out, "site.sqlite.part");
@@ -69,6 +72,8 @@ try {
   console.log(`Shown: ${n(site.shown)} matches. Hidden: ${n(site.hidden)}.`);
   for (const [c, v] of Object.entries(site.byPart) as [Category, number][]) console.log(`  ${`${PART[c].name || PART[c].study}`.padEnd(34)} ${n(v).padStart(5)}`);
   console.log(freeze ? `Held back for a further check: ${site.held}.` : "No data/freeze/DejaVu_Final.csv found, so no plate is classified.");
+  console.log(`Kept off the site until a person has checked them: ${site.pending.length}.`);
+  console.log(`Shown without images because of a licence: ${site.unlicensed}. Shown side by side only (no-derivatives licence): ${site.still}.`);
   console.log(`Shown without images, to protect a patient: ${site.withheld}.`);
   console.log(`Example on the method page: ${site.opener ?? "none"}.`);
 } catch (e) {

@@ -5,7 +5,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { EMPTY, ORDER, PAGE_SIZE, where, type Filters } from "./filters";
 import { PARTS, partAt, type Judge, type Kind, type Part, type Review, type Verdict } from "./parts";
 import type { Statistics } from "./statistics";
-import type { Alteration, Article, Facts, ImportedMatch, Status, Tier } from "./types";
+import type { Alteration, Article, Facts, ImportedMatch, Status, Tier, Withheld } from "./types";
 import { ALTERATIONS } from "./types";
 
 interface Stmt { bind(...v: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }>; first<T>(): Promise<T | null> }
@@ -21,9 +21,9 @@ export async function env(): Promise<Env> { await connection(); return (await ge
 export interface Row {
   id: string; no: number; tier: Tier; status: Status; earlier: string; later: string; e_title: string; l_title: string; e_journal: string; l_journal: string;
   e_date: string; l_date: string; e_img: string; l_img: string; e_ratio: number; l_ratio: number; months: number | null; n_shared: number | null;
-  keypoints: number; part: number; judge: Judge | null; grp: number | null; grp_articles: number; note: string | null;
+  keypoints: number; part: number; judge: Judge | null; grp: number | null; grp_articles: number; note: string | null; withheld: Withheld | null;
 }
-const COLS = "m.id,m.no,m.tier,m.status,m.note,m.earlier,m.later,m.e_title,m.l_title,m.e_journal,m.l_journal,m.e_date,m.l_date,m.e_img,m.l_img,m.e_ratio,m.l_ratio,m.months,m.n_shared,m.keypoints,m.grp,m.grp_articles,m.part,m.judge";
+const COLS = "m.id,m.no,m.tier,m.status,m.note,m.earlier,m.later,m.e_title,m.l_title,m.e_journal,m.l_journal,m.e_date,m.l_date,m.e_img,m.l_img,m.e_ratio,m.l_ratio,m.months,m.n_shared,m.keypoints,m.grp,m.grp_articles,m.part,m.judge,m.withheld";
 
 export interface Facets { cat: Partial<Record<Part, number>>; kind: Partial<Record<Kind, number>>; tier: Partial<Record<Tier, number>>; status: Partial<Record<Status, number>>; change: Partial<Record<Alteration, number>> }
 
@@ -51,13 +51,13 @@ export async function findMatches(f: Filters) {
 }
 
 /** Takes the database as an argument because it runs while the response is already streaming, outside the request. */
-export interface FullMatch { m: ImportedMatch; no: number; kind: Kind | null; verdict: Verdict | null; status: Status; note: string | null; earlier: Article; later: Article; groupArticles: number; groupMatches: number }
+export interface FullMatch { m: ImportedMatch; no: number; /** Place among the plates shown, which differs from the number when plates are kept back. */ at: number; kind: Kind | null; verdict: Verdict | null; status: Status; note: string | null; earlier: Article; later: Article; groupArticles: number; groupMatches: number }
 export const getMatch = cache(async (id: string): Promise<FullMatch | null> => {
   if (!/^\d+-\d+$/.test(id)) return null;
   const { DB } = await env();
-  const r = await DB.prepare(`SELECT m.json,m.no,m.kind,m.status,m.note,m.verdict,m.grp_articles,e.json ej,l.json lj,(SELECT count(*) FROM matches g WHERE g.grp=m.grp) gm FROM matches m JOIN articles e ON e.id=m.earlier JOIN articles l ON l.id=m.later WHERE m.id=?`)
-    .bind(id).first<{ json: string; no: number; kind: Kind | null; status: Status; verdict: string | null; note: string | null; grp_articles: number; ej: string; lj: string; gm: number }>();
-  return r && { m: JSON.parse(r.json) as ImportedMatch, no: r.no, kind: r.kind, status: r.status, note: r.note, verdict: r.verdict ? (JSON.parse(r.verdict) as Verdict) : null, earlier: JSON.parse(r.ej) as Article, later: JSON.parse(r.lj) as Article, groupArticles: r.grp_articles, groupMatches: r.gm };
+  const r = await DB.prepare(`SELECT m.json,m.no,(SELECT count(*) FROM matches p WHERE p.no<=m.no) at,m.kind,m.status,m.note,m.verdict,m.grp_articles,e.json ej,l.json lj,(SELECT count(*) FROM matches g WHERE g.grp=m.grp) gm FROM matches m JOIN articles e ON e.id=m.earlier JOIN articles l ON l.id=m.later WHERE m.id=?`)
+    .bind(id).first<{ json: string; no: number; at: number; kind: Kind | null; status: Status; verdict: string | null; note: string | null; grp_articles: number; ej: string; lj: string; gm: number }>();
+  return r && { m: JSON.parse(r.json) as ImportedMatch, no: r.no, at: r.at, kind: r.kind, status: r.status, note: r.note, verdict: r.verdict ? (JSON.parse(r.verdict) as Verdict) : null, earlier: JSON.parse(r.ej) as Article, later: JSON.parse(r.lj) as Article, groupArticles: r.grp_articles, groupMatches: r.gm };
 });
 
 /** The matches before and after position `n` (counting from 1) in a filtered list. */

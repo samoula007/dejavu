@@ -8,8 +8,8 @@ export const site = {
   name: "déjàvuproject",
   url: "https://dejavuproject.org",
   team,
-  /** Where "Contact us" leads. */
-  contact: "https://x.com/Adel_Arezki_",
+  /** Where "Contact us" leads: corrections, replies and removal requests. */
+  contact: "mailto:adel.arezki@hotmail.fr",
   /** The source code and the data, which are not downloadable from the site itself. */
   repo: "https://github.com/samoula007/dejavu",
   /** The paper or preprint to cite, once there is one. Shown at the foot of the colophon. */

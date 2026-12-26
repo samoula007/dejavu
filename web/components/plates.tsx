@@ -43,14 +43,19 @@ export function Home({ o, plates, rows }: { o: Awaited<ReturnType<typeof getOver
 
 export function Match({ r, id, nav }: { r: FullMatch; id: string; nav: ReactNode }) {
   const { m, verdict: v } = r;
+  // What the articles say about the source goes next to the category, where nobody can miss it.
+  const credits = [...(v?.category === "dis" && v.credit ? [v.credit] : []), ...(["earlier", "later"] as const).flatMap((s) => (m[s].credit ? [`Printed with the ${s} image: “${m[s].credit}”`] : []))];
+  const cut = m.withheld ? "" : m.earlier.aligned.key ? "Each image is a panel cut from the published figure and saved in a web format. In the aligned views one image is also turned and scaled; those views are under the same licences as the images." : "Each image is a panel of the published figure, saved in a web format and not otherwise changed. A licence here does not allow adaptations, so the images are only shown side by side.";
   return (
     <div className="wrap">
       <Figures key={id} m={slim(m)}
-        title={<div><h1 className="data text-title">Plate {num(r.no)}</h1>{v && <p className="mt-tight flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-mute"><Link className="link" href={href({ cat: [v.category] })}>{PART[v.category].name}</Link>{JUDGES[v.judge]}</p>}</div>}
-        text={v && <><p>{v.note || PART[v.category].means}</p>{v.credit && <p>{v.credit}</p>}{v.caveat && <p>{v.caveat}</p>}{r.note && <p>{r.note}</p>}</>}
+        title={<div><h1 className="data text-title">Plate {num(r.no)}</h1>{v && <p className="mt-tight flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-mute"><Link className="link" href={href({ cat: [v.category] })}>{PART[v.category].name}</Link>{JUDGES[v.judge]}{v.judge === "astra" && ", not checked by a person"}</p>}
+          {credits.map((c) => <p key={c} className="mt-tight">{c}</p>)}
+          <p className="mt-tight text-small">This page compares what two articles have printed. It is not a finding of misconduct by anyone.</p></div>}
+        text={v && <><p>{v.note || PART[v.category].means}</p>{v.credit && v.category !== "dis" && <p>{v.credit}</p>}{v.caveat && <p>{v.caveat}</p>}{r.note && <p>{r.note}</p>}</>}
         above={{ earlier: m.earlier.caption && <Caption text={m.earlier.caption} />, later: m.later.caption && <Caption text={m.later.caption} /> }}
         below={{ earlier: <Source r={r} side="earlier" />, later: <Source r={r} side="later" /> }} />
-      <p className="column mt-section text-center text-small text-mute">This page sets side by side what two articles have printed. It draws no conclusion about how the image came to be in both, or about the conduct of anyone named. Notes and categories are made with the help of AI and can contain errors. The images are panels of the published figures. <a className="link" href={site.contact} rel="noopener">Contact us</a></p>
+      <p className="column mt-section text-center text-small text-mute">The page draws no conclusion about how the image came to be in both, or about the conduct of anyone named. Notes and categories are made with the help of AI and can contain errors. {cut} <a className="link" href={`${site.contact}?subject=${encodeURIComponent(`Plate ${r.no} (${id})`)}`}>Report an error or ask for removal</a>. <Link className="link" href="/corrections">How corrections work</Link></p>
       {nav}
     </div>
   );

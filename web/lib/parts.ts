@@ -35,6 +35,8 @@ export interface Verdict { category: Category; judge: Judge; by: string | null; 
 
 export interface Review {
   pairs: number; articlePairs: number; byEye: number; first: number; blind: number; attribution: number; maximum: number; settled: number; recheck: number; recovered: number; share: number; frozenOn: string;
+  /** Plates kept off the site until a person has checked them, and plates shown without images because of a licence. */
+  pending?: number; unlicensed?: number;
 }
 
 /** Kinds of picture, as far as the notes and captions name them. */

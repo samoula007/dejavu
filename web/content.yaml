@@ -49,6 +49,11 @@ private:
   - 5593250-5597340
   - 5593250-5597339
 
+# "Different descriptions" plates that Astra classified alone stay off the site until a person has checked them.
+# Once checked, list the match here and it comes back, marked as classified by hand and by Astra.
+# If the check moves it to another part, use `category` below instead.
+reviewed: []
+
 # Exceptions to the hide list.
 show: []
 

@@ -1,5 +1,5 @@
 // The one place where tiers, statuses and alterations are named and explained.
-import type { Alteration, Patient, Status, Tier } from "./types.ts";
+import type { Alteration, Patient, Status, Tier, Withheld } from "./types.ts";
 export const TIER: Record<Tier, { name: string; means: string }> = {
   strong: { name: "Strong", means: "Fine texture agrees across most of the area the two images share." },
   weaker: { name: "Weaker", means: "Some of the shared area agrees, but less of it or less closely." },
@@ -33,5 +33,5 @@ export function patient(p: Patient): string {
   return [age, p.sex].filter(Boolean).join(", ") || "Not stated";
 }
 export const authorsShort = (a: string[]) => (!a.length ? "Authors not listed" : a.length <= 3 ? a.join(", ") : `${a[0]} and ${a.length - 1} others`);
-export const WITHHELD = "Image not shown, to protect the patient’s privacy.";
+export const WITHHELD: Record<Withheld, string> = { privacy: "Image not shown, to protect the patient’s privacy.", licence: "Image not shown: we could not confirm that its licence allows it. The article is linked below." };
 export const imgUrl = (key: string, kind: "full" | "thumb" = "full") => `/images/${kind}/${key}.webp`;

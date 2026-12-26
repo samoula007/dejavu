@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Federo, Old_Standard_TT } from "next/font/google";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand, Nav } from "@/components/nav";
 import { site } from "@/site.config";
@@ -28,7 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header className="z-30 bg-paper sm:sticky sm:top-0"><div className="wrap flex flex-wrap items-center justify-between gap-x-8 py-2 sm:h-16"><Brand /><Nav /></div></header>
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <footer className="wrap mt-section py-block text-center text-small text-mute">
-          <p>{site.name} compares published images. It makes no finding of misconduct. <a className="link" href={site.contact} rel="noopener">Contact us</a></p>
+          <p>{site.name} compares published images. It makes no finding of misconduct. <Link className="link" href="/corrections">Corrections and removal</Link> <a className="link" href={site.contact} rel="noopener">Contact us</a></p>
         </footer>
       </body>
     </html>

@@ -26,6 +26,9 @@ const CODES = /\b(R[0-4]|[AP][0-5]|E[12]|P\d{4}|[Pp]ackets?|[Cc]ategory \d|[Ii]m
 const readable = (t: string) => sentences(t).filter((s) => !JUDGING.test(s) && !CODES.test(s)).join(" ");
 const UNSURE = /probabl|likely|uncertain|unresolved|cannot|not (?:be )?(?:confirm|establish)|indetermin|possibl|unverif|differ|conflict|discrepan/i;
 
+/** "Different descriptions" says the most about an article, so it is published only once a person has made or checked the call. */
+export const needsPerson = (e: Pick<Entry, "category" | "judge">) => e.category === "r4" && e.judge === "astra";
+
 export function toEntry(r: Raw): Entry {
   const category = CATEGORIES[Number(r.final_category) - 1]!, blind = r.blind_validation !== "8" ? r.validation_reason! : "";
   let by: string | null = "Astra", note = "", credit = "", caveat = "";

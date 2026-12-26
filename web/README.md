@@ -47,6 +47,7 @@ notes:
 - The more specific rule wins: match, article, status, part, licence, tier.
 - Everything not mentioned is shown as "unreviewed".
 - A typo or unknown ID stops the command, names the line and changes nothing.
+- **`reviewed:`** "Different descriptions" plates that only Astra classified stay off the site until they are listed here. List one after a person has checked it, or move it with `category:`. Then run `npm run content` and `scripts/public-data.ts`.
 - Hidden matches are left out of the database completely, and their images are no longer served.
 - `home:` picks the two examples on the home and method pages.
 
@@ -66,6 +67,16 @@ FREEZE_DIR=/path/to/private/freeze npm run content
 - To move one match yourself, use `category:` in `content.yaml`.
 
 Project name, team, contact, citation and address (dejavuproject.org) are in **`site.config.ts`**. Anything in [brackets] still has to be filled in. Changing that file needs a new build.
+
+## Licences
+
+`licences.json` holds the exact licence of each article and any credit printed with a figure, read from PubMed Central by `node --no-warnings scripts/licences.ts`. The rules are in `lib/licences.ts` and `lib/site-data.ts`:
+
+- No Creative Commons licence found, or a caption that names another owner or a permission: the plate is shown without images.
+- No-derivatives licence on either image: side by side only. The aligned copies are not uploaded.
+- Printed credits appear next to the category.
+
+Changes made after publication are listed in `lib/corrections.ts`, which fills `/corrections`.
 
 ## Update the data
 

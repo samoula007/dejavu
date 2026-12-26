@@ -18,7 +18,7 @@ const MODES = [
 type Mode = (typeof MODES)[number][0];
 const NAMES = { earlier: "Earlier", later: "Later" } as const;
 
-type Slim = Pick<ImportedMatch, "id" | "earlier" | "later" | "points" | "moving" | "tone">;
+type Slim = Pick<ImportedMatch, "id" | "withheld" | "earlier" | "later" | "points" | "moving" | "tone">;
 
 /** The opening of a plate, then the viewer: captions, both images and both sources, with the ways to compare them. */
 export function Figures({ m, title, text, above, below }: { m: Slim; title: ReactNode; text: ReactNode; above: Record<Which, ReactNode>; below: Record<Which, ReactNode> }) {
@@ -138,7 +138,7 @@ export function Figures({ m, title, text, above, below }: { m: Slim; title: Reac
       {after && <div className="order-first md:order-none md:col-span-2 md:row-start-4">{after}</div>}
       {SIDES.map((s, k) => <div key={`${s}1`} className={`${at.cap[k]} ${side && k === 1 ? "mt-block max-md:order-1 md:mt-0" : ""}`}>{above[s]}</div>)}
       {side ? SIDES.map((s, k) => { const i = m[s][aligned ? "aligned" : "img"]; return !m[s].img.key
-        ? <div key={`${s}2`} className={`flex items-center justify-center self-start bg-panel p-2 text-center text-mute ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={size(m[s].img.w, m[s].img.h)}>{WITHHELD}</div>
+        ? <div key={`${s}2`} className={`flex items-center justify-center self-start bg-panel p-2 text-center text-mute ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={size(m[s].img.w, m[s].img.h)}>{WITHHELD[m.withheld ?? "privacy"]}</div>
         : <div key={`${s}2`} data-pane={s} tabIndex={0} role="group" aria-label={`The ${s} image. ${label}`} className={`relative self-start overflow-hidden ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={{ ...size(i.w, i.h), ...paneStyle }}>
             <div className="absolute inset-0" style={moved}>
               <ViewTransition name={`${m.id}-${s === "earlier" ? 1 : 2}`} share="morph" default="none">{img(s, aligned ? "aligned" : "img")}</ViewTransition>

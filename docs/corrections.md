@@ -8,10 +8,12 @@ Send:
 2. what is wrong, with page, figure or reference numbers;
 3. optionally, supporting documents.
 
-Contact: [@Adel_Arezki_ on X](https://x.com/Adel_Arezki_). Please do not send patient information.
+Write to [adel.arezki@hotmail.fr](mailto:adel.arezki@hotmail.fr). Please do not send patient information.
 
 ## How corrections are handled
 
-- The frozen classification is never edited.
-- Accepted corrections are published as a separate, dated file listing the pair, the old and new category, and the reason. Counts are restated in the next release.
-- An author's note can be printed beside their pair on [dejavuproject.org](https://dejavuproject.org).
+- The private frozen working file is never edited.
+- Accepted corrections are applied to the public table and the website, and logged with their date. Counts are restated in the next release.
+- **Right of reply:** an author or editor of an article can ask for a short factual statement to be printed beside their pair on [dejavuproject.org](https://dejavuproject.org).
+- **Images:** if you own an image, or a patient could be recognised in one, the image is taken down while the request is looked at.
+- Changes are listed at [dejavuproject.org/corrections](https://dejavuproject.org/corrections).

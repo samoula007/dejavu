@@ -19,8 +19,8 @@
 | `case` | Row number in the frozen working file, 1–6094 |
 | `article_a`, `figure_a`, `title_a` | The first article (PMC ID), the figure label as published, and the title |
 | `article_b`, `figure_b`, `title_b` | The same for the second article |
-| `category` | 1–8, see [categories.md](categories.md). Empty for the 90 pairs held for a further check |
-| `category_name` | The category's name, or `Held for a further check` |
+| `category` | 1–8, see [categories.md](categories.md). Empty for the 88 pairs held for a further check and the 464 waiting for review by a person |
+| `category_name` | The category's name, `Held for a further check`, or `Waiting for review by a person` |
 | `category_means` | One sentence saying what the category means |
 | `classified_by` | `human`, `GPT-6.3 Astra`, or `human and GPT-6.3 Astra` |
 | `note` | The reviewer's description of what matches, filtered as on the website: sentences that judge people rather than describe pages, and internal codes, are left out. May be empty. |
@@ -32,4 +32,6 @@ In notes, "article A" and "article B" refer to `article_a` and `article_b`.
 
 **Article pairs:** count distinct unordered `{article_a, article_b}` sets, not rows. One article pair can contribute several image pairs, sometimes in different categories.
 
-**Held pairs:** 90 pairs carry no category, because the study asked for a further check (conflicting information, or a source discrepancy) or the reviewer left open whether the picture is the same. The website does not show them either.
+**Waiting for review:** 464 pairs that GPT-6.3 Astra alone placed in category 1 carry no category, note or credit until a person has checked them. The website does not show them.
+
+**Held pairs:** 88 pairs carry no category, because the study asked for a further check (conflicting information, or a source discrepancy) or the reviewer left open whether the picture is the same. The website does not show them either.

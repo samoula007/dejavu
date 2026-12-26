@@ -15,6 +15,8 @@ The categories describe what the two articles have printed: the image, and how e
 | 7 | Open | The same image appears in two articles, and how they relate is left open. | The image is the same, but the information in the two articles does not settle which of the descriptions above applies. Used whenever the evidence conflicts. |
 | 8 | False match | The two images are not the same picture, or share only a template or background. | Different images, or the same printout layout, chart, drawing or background with different content. |
 
+Pairs that GPT-6.3 Astra alone placed in category 1 are not published under it until a person has checked them.
+
 The study's working file uses internal codes for these categories (`r4`, `r3`, `r2`, `r1`, `rep`, `dis`, `unc`, `fal`, in the order 1–8).
 
 ## Attribution codes

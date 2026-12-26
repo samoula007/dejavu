@@ -4,10 +4,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { parse } from "yaml";
 import { line } from "../lib/csv.ts";
-import { plainVerbs, toEntry, withNames } from "../lib/freeze.ts";
+import { needsPerson, plainVerbs, toEntry, withNames } from "../lib/freeze.ts";
 import { parseCsvRows } from "../lib/parse.ts";
-import { PART } from "../lib/parts.ts";
+import { CATEGORIES, PART, type Category } from "../lib/parts.ts";
 
 const dir = resolve(process.env.FREEZE_DIR ?? "../data/freeze_2026-12-25"), file = join(dir, "DejaVu_Final.csv");
 if (!existsSync(file)) { console.error(`No DejaVu_Final.csv in ${dir}. Set FREEZE_DIR to the private freeze.`); process.exit(1); }
@@ -19,15 +20,18 @@ const [head, ...rows] = parseCsvRows(src.toString("utf8").replace(/^\uFEFF/, "")
 const BY = { human: "human", astra: "GPT-6.3 Astra", both: "human and GPT-6.3 Astra" } as const;
 const PDF: Record<string, string> = { "Located in both PDFs": "found in both PDFs", "Missing from one or both PDFs": "missing from one or both PDFs", "Correction published": "correction published" };
 const HEAD = ["pair", "case", "article_a", "figure_a", "title_a", "article_b", "figure_b", "title_b", "category", "category_name", "category_means", "classified_by", "note", "credit", "remark", "pdf_check"];
+// What a person has checked or moved since the freeze, as on the website.
+const content = parse(readFileSync("content.yaml", "utf8")) as { reviewed?: string[] | null; category?: Record<string, Category> | null }, reviewed = new Set(content.reviewed ?? []), moved = content.category ?? {};
 const out = [line(HEAD)], count: Record<string, number> = {};
 for (const { cells } of rows) {
-  const r = Object.fromEntries(names.map((n, i) => [n, (cells[i] ?? "").trim()])) as Record<string, string>, e = toEntry(r);
+  const r = Object.fromEntries(names.map((n, i) => [n, (cells[i] ?? "").trim()])) as Record<string, string>, found = toEntry(r), id = r.id!;
+  const e = { ...found, category: moved[id] ?? found.category, judge: found.judge === "astra" && (moved[id] || reviewed.has(id)) ? ("both" as const) : found.judge };
   const f = (t: string) => plainVerbs(withNames(t, "article A", "article B"));
-  const held = e.held, fal = e.category === "fal";
-  const name = held ? "Held for a further check" : fal ? "False match" : PART[e.category].name;
+  const pending = !e.held && needsPerson(e), held = e.held || pending, fal = e.category === "fal";
+  const name = pending ? "Waiting for review by a person" : held ? "Held for a further check" : fal ? "False match" : PART[e.category].name;
   count[name] = (count[name] ?? 0) + 1;
   out.push(line([r.id, r.case ?? r["\uFEFFcase"], r.pmc_A, r.figure_A, r.title_A, r.pmc_B, r.figure_B, r.title_B,
-    held ? "" : r.final_category, name, held ? "" : fal ? "The two images are not the same picture, or share only a template or background." : PART[e.category].means,
+    held ? "" : String(CATEGORIES.indexOf(e.category) + 1), name, held ? "" : fal ? "The two images are not the same picture, or share only a template or background." : PART[e.category].means,
     held ? "" : BY[e.judge], held ? "" : f(e.note), held ? "" : f(e.credit), held ? "" : f(e.caveat), PDF[r.pdf_check ?? ""] ?? ""]));
 }
 const target = resolve("../data/public");

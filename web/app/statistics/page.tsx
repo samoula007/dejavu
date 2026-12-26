@@ -29,7 +29,7 @@ function Bars({ rows }: { rows: { name: string; n: number; share: number; to?: s
 const ci = (r: Rate) => `${per(r.low)} to ${per(r.high)}`;
 
 export default async function StatisticsPage() {
-  const s = (await getOverview()).statistics;
+  const o = await getOverview(), s = o.statistics;
   if (!s) return <div className="wrap"><h1 className="title">Statistics</h1><p className="column text-center">The statistics are being prepared.</p></div>;
   const top = Math.max(...s.years.map((y) => y.high)), wide = Math.max(...s.journals.map((j) => j.high)), most = Math.max(...s.quarters), th = "border-b border-ink px-2 py-2 text-right align-bottom font-normal text-mute first:pl-0 first:text-left last:pr-0", td = "border-b border-line px-2 py-2.5 text-right first:pl-0 first:text-left last:pr-0";
   return (
@@ -43,7 +43,7 @@ export default async function StatisticsPage() {
           <Line text="Plates" value={num(s.plates)} />
           {s.interval && <Line text="Median time between the two articles" value={`${months(s.interval.median)} months`} />}
         </ol>
-        <p className="mt-block text-small text-mute">The rate counts later articles, {num(s.overall.n)} of {num(s.overall.of)} case reports published from {s.since} to {s.until} (95% confidence interval {ci(s.overall)}). Each pair of articles counts once, however many images it shares.</p>
+        <p className="mt-block text-small text-mute">The rate counts later articles, {num(s.overall.n)} of {num(s.overall.of)} case reports published from {s.since} to {s.until} (95% confidence interval {ci(s.overall)}). Each pair of articles counts once, however many images it shares.{!!o.review?.pending && ` ${num(o.review.pending)} plates waiting for a check by a person are not counted anywhere on this page, so the rates are lower than they would be with them.`}</p>
       </div>
 
       <Section title="By year" text={`Case reports that print an earlier image again, for every 1,000 published that year. The thin line is the 95% confidence interval.`}>

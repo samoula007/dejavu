@@ -7,7 +7,7 @@ import { imgUrl, STATUS, WITHHELD } from "@/lib/words";
 
 type Props = { r: Row; to: string; named: boolean };
 const thumb = (r: Row, side: "e" | "l", cls: string) => {
-  if (!r[`${side}_img`]) return <span className="flex h-full w-full items-center justify-center bg-panel p-2 text-center text-small text-mute">{side === "e" && WITHHELD}</span>;
+  if (!r[`${side}_img`]) return <span className="flex h-full w-full items-center justify-center bg-panel p-2 text-center text-small text-mute">{side === "e" && WITHHELD[r.withheld ?? "privacy"].replace(" The article is linked below.", "")}</span>;
   const ratio = r[`${side}_ratio`], w = ratio >= 1 ? 360 : Math.round(360 * ratio), h = ratio >= 1 ? Math.round(360 / ratio) : 360;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={imgUrl(r[`${side}_img`], "thumb")} alt="" loading="lazy" decoding="async" width={w} height={h} className={cls} />;

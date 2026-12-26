@@ -14,6 +14,8 @@ export interface ContentFile {
   hide: Rule[]; show: Rule[]; status: Record<Status, Rule[]>;
   notes: Map<string, string>;
   category: Map<string, Category>;
+  /** Matches classified by the model that a person has since checked. */
+  reviewed: Set<string>;
   home: { opener: string | null };
 }
 export interface Known { matches: Set<string>; articles: Set<string>; licences: Set<string> }
@@ -22,7 +24,7 @@ export class ContentError extends Error {
   constructor(problems: string[]) { super(`content.yaml has ${problems.length} problem(s):\n- ${problems.join("\n- ")}`); this.problems = problems; }
 }
 
-const KEYS = ["hide", "private", "show", "confirmed", "false_positive", "unreviewed", "category", "notes", "home"];
+const KEYS = ["hide", "private", "reviewed", "show", "confirmed", "false_positive", "unreviewed", "category", "notes", "home"];
 
 export function parseContent(src: string, known: Known): ContentFile {
   const problems: string[] = [], lines = new LineCounter();
@@ -59,7 +61,10 @@ export function parseContent(src: string, known: Known): ContentFile {
 
   const faces = list("private", true);
   for (const r of faces) if (r.level !== "match") problems.push(`"private" takes match IDs only, not "${r.value}"${where(r.value)}`);
+  const checked = list("reviewed", true);
+  for (const r of checked) if (r.level !== "match") problems.push(`"reviewed" takes match IDs only, not "${r.value}"${where(r.value)}`);
   const file: ContentFile = {
+    reviewed: new Set(checked.map((r) => r.value)),
     private: new Set(faces.map((r) => r.value)),
     hide: list("hide", false), show: list("show", false),
     status: { confirmed: list("confirmed", true), false_positive: list("false_positive", true), unreviewed: list("unreviewed", true) },
