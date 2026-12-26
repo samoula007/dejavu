@@ -1,13 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "clinical-image-matches",
+  "name": "dejavu",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "clinical-image-matches" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "dejavu" }],
   // Replace database_id with the one printed by `wrangler d1 create` before deploying.
-  "d1_databases": [{ "binding": "DB", "database_name": "clinical-image-matches", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "clinical-image-matches", "database_id": "0542d941-e76c-4928-ae60-c9245f4ffda3" }],
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "clinical-image-matches" }],
+  "routes": [{ "pattern": "dejavuproject.org", "custom_domain": true }, { "pattern": "www.dejavuproject.org", "custom_domain": true }],
   "observability": { "enabled": true }
 }

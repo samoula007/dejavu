@@ -101,28 +101,17 @@ Locally, Wrangler imitates D1 and R2, so the same code runs in both places.
 
 ## Deploy to Cloudflare
 
-Nothing has been deployed. Before the first time, settle these with the doctor:
-
-- the patient images and author names may be made public;
-- the licences allow it: many articles are under no-derivatives (ND) or non-commercial (NC) terms, and cropped or aligned copies may count as derivatives. `hide: [licence CC BY-NC-ND]` leaves a licence out;
-- `site.config.ts` has no [brackets] left.
-
-You probably need the Workers Paid plan: the free plan allows 10 ms of computing time per request and a limited number of database rows read per day, and one findings page reads the match table several times. Check current prices first.
+The site runs at [dejavuproject.org](https://dejavuproject.org) as a Cloudflare Worker (`wrangler.jsonc`): pages and search from the Worker with a D1 database, images as static assets served from Cloudflare's edge.
 
 ```sh
-npx wrangler login
-npx wrangler d1 create clinical-image-matches      # copy the database_id into wrangler.jsonc
-npx wrangler r2 bucket create clinical-image-matches
-
-npx wrangler d1 execute DB --remote --file data/site.sql
-npx wrangler r2 bulk put clinical-image-matches --remote --filename data/images.json --content-type image/webp
-
-npm run build:worker
+npx wrangler login                                   # once; the credential stays on this computer
+FREEZE_DIR=/path/to/private/freeze SOURCE_DIR=/path/to/detection-run npm run import
+npx wrangler d1 execute DB --remote --file data/site.sql -y
+npm run build:worker                                 # builds, then stages the shown images as static assets
 npx wrangler deploy
 ```
 
-Then connect dejavuproject.org to the Worker under Workers > Settings > Domains. The domain has to be in the same Cloudflare account first.
-
-- **To update online:** `npm run content`, then the `d1 execute` line. Repeat the `r2 bulk put` line only if images were added. The site is briefly unavailable while D1 replaces its tables.
-- **After hiding something:** its image stops being served at once, but browsers may keep a copy for up to a day. The file stays in the private bucket until you delete it there.
-- **Search engines** are asked to stay away until `allowSearchEngines` is `true`. That is a request, not a lock: use Cloudflare Access to keep a preview private.
+- **Images:** `build:worker` copies only the images listed in `data/images.json` (those of shown plates, never the ones under `private:`) into the build. Nothing image-related is committed.
+- **To update online:** change `content.yaml`, run `npm run content`, then the `d1 execute`, `build:worker` and `deploy` lines.
+- **Search engines** are asked to stay away until `allowSearchEngines` is `true` in `site.config.ts`.
+- **Protection:** a Cloudflare rate-limiting rule on the domain blocks any single visitor making more than 300 requests in 10 seconds.

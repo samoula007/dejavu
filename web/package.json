@@ -11,7 +11,7 @@
     "content": "node --no-warnings scripts/content.ts && node --no-warnings scripts/load-local.ts",
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
-    "build:worker": "opennextjs-cloudflare build",
+    "build:worker": "opennextjs-cloudflare build && node --no-warnings scripts/stage-images.ts",
     "start": "wrangler dev --ip 127.0.0.1 --port 3000 --show-interactive-dev-session=false",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
