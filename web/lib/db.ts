@@ -110,15 +110,19 @@ export const getOverview = cache(async () => {
 export async function getSamples(n: number, not: string[] = []) {
   const { DB } = await env();
   return (await DB.prepare(`SELECT ${COLS} FROM (SELECT *, row_number() OVER (PARTITION BY part ORDER BY keypoints DESC, rid) k FROM matches a
-    WHERE tier='strong' AND e_img!='' AND status!='false_positive' AND part NOT IN (1,8,9) AND months>=6 AND grp_articles<=5 AND id NOT IN (${not.map(() => "?").join(",") || "''"})
+    WHERE tier='strong' AND e_img!='' AND status!='false_positive' AND part NOT IN (1,8,9) AND months>=6 AND grp_articles<=5 AND NOT ${GORY} AND id NOT IN (${not.map(() => "?").join(",") || "''"})
     AND rid=(SELECT g.rid FROM matches g WHERE g.grp=a.grp ORDER BY g.keypoints DESC,g.rid LIMIT 1)) m WHERE m.k<=4 ORDER BY m.part, m.k LIMIT ?`).bind(...not, n).all<Row>()).results;
 }
+
+/** Photographs of surgical specimens, operations and autopsies stay off the front page; scans that mention surgery do not count. */
+const GORY_WORDS = ["specimen", "resect", "operative", "gross ", "excis", "surg", "autops", "cadaver", "dissect"];
+const GORY = `(coalesce(kind,'photo')='photo' AND (${GORY_WORDS.map((w) => `instr(lower(json||coalesce(verdict,'')||e_title||l_title),'${w}')>0`).join(" OR ")}))`;
 
 /** For the timeline: from each year, the strongest match, if possible with a twin from a later year, among repeated, reprinted and credited cases. */
 export async function getPlates() {
   const { DB } = await env();
   return (await DB.prepare(`SELECT ${COLS},m.json FROM (SELECT *, row_number() OVER (PARTITION BY substr(e_date,1,4) ORDER BY l_year>CAST(substr(e_date,1,4) AS INTEGER) DESC, keypoints DESC, rid) k FROM matches
-    WHERE tier='strong' AND e_img!='' AND status!='false_positive' AND part IN (4,5,6)  AND keypoints>=100) m WHERE m.k=1 ORDER BY m.e_date`).all<Row & { json: string }>()).results;
+    WHERE tier='strong' AND e_img!='' AND status!='false_positive' AND part IN (4,5,6)  AND keypoints>=100 AND NOT ${GORY}) m WHERE m.k=1 ORDER BY m.e_date`).all<Row & { json: string }>()).results;
 }
 
 export async function options() {
