@@ -1,6 +1,7 @@
 // Everything about the project itself. A value in [brackets] still has to be filled in before going online.
 const team = {
   lead: { name: "Dr. Adel Arezki", link: "https://x.com/Adel_Arezki_" },
+  collaborator: { name: "Dr. Iman Sadri", link: "https://www.linkedin.com/in/sadri-iman/" },
   tech: { name: "Samy Arezki", link: "https://x.com/_4my5" },
 };
 export const site = {

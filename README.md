@@ -62,7 +62,7 @@ Use `data/public/dejavu_pairs.csv`. One row is one candidate image pair; `catego
 
 ## Team
 
-Led by Dr. Adel Arezki, who is also the project's adjudicator, with Samy Arezki as technical lead. The project's website is [dejavuproject.org](https://dejavuproject.org). Contact: [@Adel_Arezki_ on X](https://x.com/Adel_Arezki_).
+Led by Dr. Adel Arezki, who is also the project's adjudicator, in collaboration with [Dr. Iman Sadri](https://www.linkedin.com/in/sadri-iman/), with Samy Arezki as technical lead. The project's website is [dejavuproject.org](https://dejavuproject.org). Contact: [@Adel_Arezki_ on X](https://x.com/Adel_Arezki_).
 
 ## Licence
 
