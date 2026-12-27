@@ -7,6 +7,7 @@ const first = (p: Page) => p.locator('main a[href^="/match/"]').first();
   test("home: choosing a year brings out its plate", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("printed in more than one case report");
+    await expect(page.getByText("2,395 matches found among 396,562 articles")).toBeVisible();
   const tab = page.getByRole("tab", { selected: true }), before = await tab.getAttribute("id");
   await tab.press("ArrowRight");
   await expect(page.getByRole("tab", { selected: true })).not.toHaveAttribute("id", before!);
@@ -146,4 +147,15 @@ test("rights: no image without a clear licence, printed credit at the top, unche
   expect((await page.goto("/match/4546377-6198620"))!.status()).toBe(404);
   await page.goto("/corrections");
   await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
+});
+
+test("notices: a journal's correction is at the top, plates under a notice are gone, undated pairs have no order", async ({ page }) => {
+  await page.goto("/match/4126353-4136538");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plate 1,129");
+  await expect(page.locator("main").getByRole("link", { name: "Source named" })).toBeVisible();
+  const notice = (await page.getByText(/^The journal has corrected the later article/).boundingBox())!, image = (await page.locator("[data-pane]").first().boundingBox())!;
+  expect(notice.y).toBeLessThan(image.y);
+  for (const id of ["4140854-4628960", "4630989-6194827"]) expect((await page.goto(`/match/${id}`))!.status()).toBe(404);
+  await page.goto("/match/5007783-5007830");
+  await expect(page.getByRole("group", { name: /^Image A\./ })).toBeVisible();
 });

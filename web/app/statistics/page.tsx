@@ -43,7 +43,7 @@ export default async function StatisticsPage() {
           <Line text="Plates" value={num(s.plates)} />
           {s.interval && <Line text="Median time between the two articles" value={`${months(s.interval.median)} months`} />}
         </ol>
-        <p className="mt-block text-small text-mute">The rate counts later articles, {num(s.overall.n)} of {num(s.overall.of)} case reports published from {s.since} to {s.until} (95% confidence interval {ci(s.overall)}). Each pair of articles counts once, however many images it shares.{!!o.review?.pending && ` ${num(o.review.pending)} plates waiting for a check by a person are not counted anywhere on this page, so the rates are lower than they would be with them.`}</p>
+        <p className="mt-block text-small text-mute">The rate counts later articles, {num(s.overall.n)} of {num(s.overall.of)} case reports published from {s.since} to {s.until} (95% confidence interval {ci(s.overall)}). Each pair of articles counts once, however many images it shares.{!!o.review?.pending && ` ${num(o.review.pending)} plates that no person has checked are not published and not counted anywhere on this page, so the rates are lower than they would be with them.`}</p>
       </div>
 
       <Section title="By year" text={`Case reports that print an earlier image again, for every 1,000 published that year. The thin line is the 95% confidence interval.`}>

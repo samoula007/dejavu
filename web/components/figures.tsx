@@ -10,18 +10,20 @@ type Which = (typeof SIDES)[number];
 interface Box { x: number; y: number; w: number; h: number }
 const MODES = [
   ["side", "Side by side", ""],
-  ["inks", "Two inks", "The earlier image is printed in blue and the later one in orange, after evening out their brightness. Where they agree the two inks make grey."],
+  ["inks", "Two inks", "FIRST is printed in blue and SECOND in orange, after evening out their brightness. Where they agree the two inks make grey."],
   ["overlay", "Overlay", ""],
   ["slider", "Slider", ""],
   ["blink", "Blink", ""],
 ] as const;
 type Mode = (typeof MODES)[number][0];
-const NAMES = { earlier: "Earlier", later: "Later" } as const;
+/** When both articles carry the same date, or none that settles it, neither is called the earlier one. */
+const names = (ordered: boolean) => (ordered ? { earlier: "Earlier", later: "Later", first: "the earlier image", second: "the later image" } : { earlier: "Image A", later: "Image B", first: "image A", second: "image B" });
 
-type Slim = Pick<ImportedMatch, "id" | "withheld" | "earlier" | "later" | "points" | "moving" | "tone">;
+type Slim = Pick<ImportedMatch, "id" | "withheld" | "orderKnown" | "earlier" | "later" | "points" | "moving" | "tone">;
 
 /** The opening of a plate, then the viewer: captions, both images and both sources, with the ways to compare them. */
 export function Figures({ m, title, text, above, below }: { m: Slim; title: ReactNode; text: ReactNode; above: Record<Which, ReactNode>; below: Record<Which, ReactNode> }) {
+  const NAMES = names(m.orderKnown), of = { earlier: NAMES.first, later: NAMES.second }, upper = (t: string) => t[0]!.toUpperCase() + t.slice(1);
   const shown = !!(m.earlier.img.key && m.later.img.key), canAlign = shown && !!(m.earlier.aligned.key && m.later.aligned.key);
   const [mode, setMode] = useState<Mode>("side"), [view, setView] = useState<View>(HOME), [aligned, setAligned] = useState(false), [points, setPoints] = useState(false);
   const [mix, setMix] = useState(50), [split, setSplit] = useState(50), [front, setFront] = useState<Which>("earlier"), [playing, setPlaying] = useState(true);
@@ -87,7 +89,7 @@ export function Figures({ m, title, text, above, below }: { m: Slim; title: Reac
   const img = (s: Which, which: "img" | "aligned") => {
     const i = m[s][which];
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={imgUrl(i.key)} alt={`The ${s} image`} width={i.w} height={i.h} draggable={false} fetchPriority="high" className="absolute inset-0 block h-full w-full object-contain select-none" />;
+    return <img src={imgUrl(i.key)} alt={upper(of[s])} width={i.w} height={i.h} draggable={false} fetchPriority="high" className="absolute inset-0 block h-full w-full object-contain select-none" />;
   };
   const tag = (s: Which, right = false) => <span className={`pointer-events-none absolute top-0 z-10 bg-panel px-2 pb-0.5 text-small ${right ? "right-0" : "left-0"}`}>{NAMES[s]}</span>;
   const a = m.earlier.aligned, size = (w: number, h: number) => ({ aspectRatio: `${w} / ${h}`, width: `min(100%, ${(75 * w) / h}svh)` });
@@ -117,9 +119,9 @@ export function Figures({ m, title, text, above, below }: { m: Slim; title: Reac
         {canAlign && <Check on={aligned} set={(v) => { setAligned(v); if (v) setPoints(false); }}>Line them up</Check>}
         {m.points.length > 0 && <Check on={points && !aligned} set={(v) => { setPoints(v); if (v) setAligned(false); }}>Show {num(m.points.length)} landmarks</Check>}
       </>}
-      {mode === "inks" && <p className="max-w-(--container-column) text-mute">{MODES[1][2]}</p>}
-      {mode === "overlay" && <label className="flex w-full items-center gap-3 sm:w-96"><span>{NAMES.earlier}</span><input type="range" className="flex-1 accent-ink" min={0} max={100} value={mix} onChange={(e) => setMix(Number(e.target.value))} aria-label="Fade from the earlier to the later image" /><span>{NAMES.later}</span></label>}
-      {mode === "slider" && <p className="text-mute">Drag the line: the earlier image on its left, the later on its right.</p>}
+      {mode === "inks" && <p className="max-w-(--container-column) text-mute">{MODES[1][2].replace("FIRST", upper(NAMES.first)).replace("SECOND", NAMES.second)}</p>}
+      {mode === "overlay" && <label className="flex w-full items-center gap-3 sm:w-96"><span>{NAMES.earlier}</span><input type="range" className="flex-1 accent-ink" min={0} max={100} value={mix} onChange={(e) => setMix(Number(e.target.value))} aria-label={`Fade from ${NAMES.first} to ${NAMES.second}`} /><span>{NAMES.later}</span></label>}
+      {mode === "slider" && <p className="text-mute">Drag the line: {NAMES.first} on its left, {NAMES.second} on its right.</p>}
       {mode === "blink" && <div className="flex gap-2"><button type="button" className="btn min-w-24" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button><button type="button" className="btn" onClick={() => { setPlaying(false); setFront(front === "earlier" ? "later" : "earlier"); }}>Swap once</button></div>}
     </div>
   );
@@ -139,7 +141,7 @@ export function Figures({ m, title, text, above, below }: { m: Slim; title: Reac
       {SIDES.map((s, k) => <div key={`${s}1`} className={`${at.cap[k]} ${side && k === 1 ? "mt-block max-md:order-1 md:mt-0" : ""}`}>{above[s]}</div>)}
       {side ? SIDES.map((s, k) => { const i = m[s][aligned ? "aligned" : "img"]; return !m[s].img.key
         ? <div key={`${s}2`} className={`flex items-center justify-center self-start bg-panel p-2 text-center text-mute ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={size(m[s].img.w, m[s].img.h)}>{WITHHELD[m.withheld ?? "privacy"]}</div>
-        : <div key={`${s}2`} data-pane={s} tabIndex={0} role="group" aria-label={`The ${s} image. ${label}`} className={`relative self-start overflow-hidden ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={{ ...size(i.w, i.h), ...paneStyle }}>
+        : <div key={`${s}2`} data-pane={s} tabIndex={0} role="group" aria-label={`${upper(of[s])}. ${label}`} className={`relative self-start overflow-hidden ${at.pic[k]} ${k === 0 ? "" : "max-md:order-1"}`} style={{ ...size(i.w, i.h), ...paneStyle }}>
             <div className="absolute inset-0" style={moved}>
               <ViewTransition name={`${m.id}-${s === "earlier" ? 1 : 2}`} share="morph" default="none">{img(s, aligned ? "aligned" : "img")}</ViewTransition>
             </div>

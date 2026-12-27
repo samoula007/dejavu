@@ -47,7 +47,7 @@ notes:
 - The more specific rule wins: match, article, status, part, licence, tier.
 - Everything not mentioned is shown as "unreviewed".
 - A typo or unknown ID stops the command, names the line and changes nothing.
-- **`reviewed:`** "Different descriptions" plates that only Astra classified stay off the site until they are listed here. List one after a person has checked it, or move it with `category:`. Then run `npm run content` and `scripts/public-data.ts`.
+- **`reviewed:`** "Different descriptions" plates that only Astra classified are not published, because no person has checked them. List one here if a person does. Then run `npm run content` and `scripts/public-data.ts`.
 - Hidden matches are left out of the database completely, and their images are no longer served.
 - `home:` picks the two examples on the home and method pages.
 

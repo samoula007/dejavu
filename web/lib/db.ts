@@ -55,7 +55,7 @@ export interface FullMatch { m: ImportedMatch; no: number; /** Place among the p
 export const getMatch = cache(async (id: string): Promise<FullMatch | null> => {
   if (!/^\d+-\d+$/.test(id)) return null;
   const { DB } = await env();
-  const r = await DB.prepare(`SELECT m.json,m.no,(SELECT count(*) FROM matches p WHERE p.no<=m.no) at,m.kind,m.status,m.note,m.verdict,m.grp_articles,e.json ej,l.json lj,(SELECT count(*) FROM matches g WHERE g.grp=m.grp) gm FROM matches m JOIN articles e ON e.id=m.earlier JOIN articles l ON l.id=m.later WHERE m.id=?`)
+  const r = await DB.prepare(`SELECT m.json,m.no,(SELECT count(*) FROM matches p WHERE p.part<m.part OR (p.part=m.part AND (p.keypoints>m.keypoints OR (p.keypoints=m.keypoints AND p.rid<=m.rid)))) at,m.kind,m.status,m.note,m.verdict,m.grp_articles,e.json ej,l.json lj,(SELECT count(*) FROM matches g WHERE g.grp=m.grp) gm FROM matches m JOIN articles e ON e.id=m.earlier JOIN articles l ON l.id=m.later WHERE m.id=?`)
     .bind(id).first<{ json: string; no: number; at: number; kind: Kind | null; status: Status; verdict: string | null; note: string | null; grp_articles: number; ej: string; lj: string; gm: number }>();
   return r && { m: JSON.parse(r.json) as ImportedMatch, no: r.no, at: r.at, kind: r.kind, status: r.status, note: r.note, verdict: r.verdict ? (JSON.parse(r.verdict) as Verdict) : null, earlier: JSON.parse(r.ej) as Article, later: JSON.parse(r.lj) as Article, groupArticles: r.grp_articles, groupMatches: r.gm };
 });

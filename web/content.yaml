@@ -21,10 +21,29 @@ hide:
   - part fal
   - weaker
   - layout
+  # Kept back one by one, because a notice from the journal still has to be weighed. Their plate numbers stay reserved.
+  - 4140854-4628960   # expression of concern, PMC9125586
+  - 4630989-6194827   # correction, PMC10206844
+  - 4630991-6194828   # correction, PMC10206844
+  - 4630990-6194830   # correction, PMC10206844
+  - 3060746-3508990   # correction, PMC9759946
+  - 4141578-5717111   # correction, PMC10087623
+  - 4137517-4576662   # correction, PMC9271497
+  - 7100126-7160503   # correction, PMC13675876
+  - 7100128-7160506   # correction, PMC13675876
+  - 7100125-7160502   # correction, PMC13675876
+  - 7100124-7160501   # correction, PMC13675876
+  - 7100127-7160504   # correction, PMC13675876
 
 # Plates that stay on the site without their images, because a patient's face can be seen.
 # The images themselves are left out of everything that goes online.
 private:
+  - 5100640-5175152
+  - 6626469-6653165
+  - 4696908-4708876
+  - 6104433-6585774
+  - 6104428-6585774
+  - 6023995-6031716
   - 2569717-4643785
   - 4130897-6199451
   - 3523398-5091094
@@ -49,8 +68,8 @@ private:
   - 5593250-5597340
   - 5593250-5597339
 
-# "Different descriptions" plates that Astra classified alone stay off the site until a person has checked them.
-# Once checked, list the match here and it comes back, marked as classified by hand and by Astra.
+# "Different descriptions" plates that Astra classified alone are not published, because no person has checked them.
+# If a person does check one, list the match here and it comes back, marked as classified by hand and by Astra.
 # If the check moves it to another part, use `category` below instead.
 reviewed: []
 
@@ -67,13 +86,35 @@ unreviewed: []
 # Moves a match to another part, whatever the study says. Example:
 # category:
 #   3542344-3588100: dis
-category: {}
+category:
+  4022316-4037372: dis
+  4126353-4136538: dis
+  4126370-4136548: dis
+  4126363-4136540: dis
+  4126371-4136549: dis
+  4126362-4136539: dis
+  4126365-4136542: dis
+  4126367-4136541: dis
+  4126366-4136547: dis
+  4126372-4136550: dis
 
 # A short public note, shown on the match page or article page. Example:
 # notes:
 #   3542344-3588100: The later article credits the earlier one in its caption.
 #   PMC3576294: Corrected by the journal in 2025.
-notes: {}
+notes:
+  4022316-4037372: "The journal has corrected the later article (PMC7301056): this picture is reprinted from the earlier article with permission, and the reference had been left out. The plate was moved to “Source named” because of that correction."
+  4126353-4136538: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126370-4136548: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126363-4136540: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126371-4136549: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126362-4136539: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126365-4136542: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126367-4136541: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126366-4136547: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  4126372-4136550: "The journal has corrected the later article (PMC8214513): it reports the same case as the earlier article, and this figure should have been marked as reproduced from it. The plate was moved to “Source named” because of that correction."
+  5110446-5110597: "The journal has corrected the later article (PMC9439742): the wrong images had been printed as Figures 1 and 2, and they have been replaced."
+  5110445-5110596: "The journal has corrected the later article (PMC9439742): the wrong images had been printed as Figures 1 and 2, and they have been replaced."
 
 # The match used as an example on the method page.
 # If it is hidden, the site picks the strongest suitable match instead.

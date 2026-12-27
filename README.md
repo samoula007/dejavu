@@ -28,9 +28,9 @@ DejaVu searched 396,562 open-access case reports in PubMed Central (later articl
 | 8 | False match | The two images are not the same picture, or share only a template or background. | 3,613 |
 | | | **Total** | **6,094** |
 
-Definitions are in [docs/categories.md](docs/categories.md). One article pair can hold several image pairs in different categories, so count distinct article pairs separately: category 1, for example, covers 528 article pairs. In the public table, 88 pairs are marked as held for a further check and carry no category.
+Definitions are in [docs/categories.md](docs/categories.md). One article pair can hold several image pairs in different categories, so count distinct article pairs separately: category 1, for example, covers 528 article pairs. In the public table, 100 pairs are marked as held for a further check and carry no category.
 
-**Waiting for review by a person.** 464 of the pairs counted in category 1 were classified by GPT-6.3 Astra alone. Since 26 December 2026 the public table lists them without a category or a note, and the website does not show them, until a person has checked them. The table above gives the frozen totals and still counts them.
+**Not published.** 464 of the pairs counted in category 1 were classified by GPT-6.3 Astra alone. Since 26 December 2026 the public table lists them without a category or a note, and the website does not show them, because no person has checked them. The table above gives the frozen totals and still counts them.
 
 > **How to read these results.** DejaVu is an independent project, neither run nor endorsed by any university, hospital, journal or publisher. It shows where the same image has been printed in two articles. There are many legitimate reasons for that, and nothing here is a finding or an allegation of misconduct, plagiarism or fraud. Categories, notes and statistics were made in part by AI, can contain errors, and are not professional advice. See [docs/limitations.md](docs/limitations.md) before citing any individual case.
 

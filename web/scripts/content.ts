@@ -72,7 +72,7 @@ try {
   console.log(`Shown: ${n(site.shown)} matches. Hidden: ${n(site.hidden)}.`);
   for (const [c, v] of Object.entries(site.byPart) as [Category, number][]) console.log(`  ${`${PART[c].name || PART[c].study}`.padEnd(34)} ${n(v).padStart(5)}`);
   console.log(freeze ? `Held back for a further check: ${site.held}.` : "No data/freeze/DejaVu_Final.csv found, so no plate is classified.");
-  console.log(`Kept off the site until a person has checked them: ${site.pending.length}.`);
+  console.log(`Not published, as no person has checked them: ${site.pending.length}.`);
   console.log(`Shown without images because of a licence: ${site.unlicensed}. Shown side by side only (no-derivatives licence): ${site.still}.`);
   console.log(`Shown without images, to protect a patient: ${site.withheld}.`);
   console.log(`Example on the method page: ${site.opener ?? "none"}.`);

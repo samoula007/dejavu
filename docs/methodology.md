@@ -40,8 +40,8 @@ Every strong match got one of eight categories ([categories.md](categories.md)).
 - **Read by hand:** the adjudicator classified 4,230 of the 6,094 pairs by eye (69.4%), including every pair finally called a false match.
 - **Read by GPT-6.3 Astra:** all other pairs were read blind, with no access to earlier verdicts, using both images, the complete texts of both articles, their captions and references, and supplementary pages where available. Pairs with an open question were read again at the model's highest setting, against the full published PDFs.
 - **Three separate questions:** is the picture the same, does the later article name its source, and do both articles give it to the same patient? A reference-list citation alone was not counted as naming the source.
-- **Waiting for review:** 464 pairs placed in category 1 by Astra alone are published without a category until a person has checked them.
-- **Held:** 88 pairs with conflicting information, a source discrepancy, or an open question about the picture itself are held for a further check, and carry no category in the public table.
+- **Not published:** 464 pairs placed in category 1 by Astra alone are listed without a category, because no person has checked them.
+- **Held:** 100 pairs with a journal notice to weigh, conflicting information, a source discrepancy, or an open question about the picture itself are held for a further check, and carry no category in the public table.
 
 The result was frozen on 25 December 2026. The public table, `data/public/dejavu_pairs.csv`, records for each pair whether it was classified by hand, by Astra, or by both.
 
@@ -62,4 +62,4 @@ The result was frozen on 25 December 2026. The public table, `data/public/dejavu
 - **Same picture (categories 1–7):** 2,481 image pairs, from 1,358 article pairs and 2,573 publications.
 - **Different descriptions (category 1):** 528 distinct article pairs.
 
-In the public table, the 88 held pairs and the 464 pairs waiting for review by a person are shown without a category, so its counts per category are lower than these totals.
+In the public table, the 100 held pairs and the 464 pairs classified by AI only are shown without a category, so its counts per category are lower than these totals.

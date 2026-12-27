@@ -81,6 +81,25 @@ describe("rights and review", () => {
     expect(build("category:\n  1-2: r1", freeze).ids()).toContain("1-2");
     expect(() => parseContent("reviewed: [PMC1]", known)).toThrow("match IDs only");
   });
+  it("keeps every number when a plate is hidden by name or moved to another part", () => {
+    const two = csvOf({ id: "1-2", final_category: "4", validation_reason: "One scan." }, { id: "3-4", final_category: "5", validation_reason: "One report." });
+    const no = (b: ReturnType<typeof build>, id: string) => b.db.prepare("SELECT no FROM matches WHERE id=?").get(id)?.no;
+    const plain = build("", two), less = build("hide: [1-2]", two), moved = build("category:\n  1-2: dis", two);
+    expect([no(less, "1-2"), no(less, "3-4"), no(moved, "1-2"), no(moved, "3-4")]).toEqual([undefined, no(plain, "3-4"), no(plain, "1-2"), no(plain, "3-4")]);
+    expect(moved.ids()).toEqual(["3-4", "1-2", "1-3"]);
+    const credited = csvOf({ id: "1-2", final_category: "4", validation_reason: "One scan.", credit_and_citation: "Neither cites the other." });
+    const credit = (yaml: string) => JSON.parse(build(yaml, credited).db.prepare("SELECT verdict FROM matches WHERE id='1-2'").get()!.verdict as string).credit;
+    expect([credit(""), credit("category:\n  1-2: dis")]).toEqual(["Neither cites the other.", ""]);
+    expect(build("hide: [1-2]", two).site.images.size).toBeLessThan(plain.site.images.size);
+  });
+  it("prints neither abstract nor caption of an article without an open licence", () => {
+    const a = new Map(articles).set("PMC2", article("PMC2", { license: "other", abstract: "All of it." })).set("PMC1", article("PMC1", { abstract: "Free." }));
+    const sql = buildSite(matches, a, facts, parseContent("", known), "2026-01-01").sql.join("\n");
+    expect([sql.includes("All of it."), sql.includes("Free.")]).toEqual([false, true]);
+    const db = new DatabaseSync(":memory:"); db.exec(sql);
+    const m = JSON.parse(db.prepare("SELECT json FROM matches WHERE id='1-2'").get()!.json as string);
+    expect([m.earlier.caption, m.later.caption]).toEqual(["A scan", ""]);
+  });
   it("serves no adaptation of an image under a no-derivatives licence", () => {
     const b = build("");
     const keys = (id: string) => { const m = JSON.parse(image(b, id).json); return [m.earlier.aligned.key, m.later.aligned.key]; };

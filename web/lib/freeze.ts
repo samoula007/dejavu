@@ -21,7 +21,7 @@ const HELD = ["Check source", "Check conflicting assignments"];
 
 const sentences = (t: string) => t.replace(/\s+/g, " ").trim().split(/(?<=[.?!])\s+(?=[A-Z“"(])/).filter(Boolean);
 /** Words that judge people rather than describe pages, and the reviewers' internal codes. Sentences with them are left out. */
-const JUDGING = /\b(fraud\w*|misconduct|plagiar\w*|misrepresent\w*|mislead\w*|dishonest\w*|falsif\w*|decept\w*|decei\w*|undisclosed|unattributed|uncredited|without (?:any |figure |image )?credit|no (?:figure |image )?credit(?=[;.,]| or)|suspicious|improper\w*|copied|stole\w*|conceal\w*|intent\w*)\b/i;
+const JUDGING = /\b(fraud\w*|misconduct|plagiar\w*|misrepresent\w*|mislead\w*|dishonest\w*|falsif\w*|decept\w*|decei\w*|undisclosed|unattributed|uncredited|without (?:any |figure |image )?(?:credit|acknowledg\w*)|duplicate (?:reporting|publication)|no (?:figure |image )?credit(?=[;.,]| or)|suspicious|improper\w*|copied|stole\w*|conceal\w*|intent\w*)\b/i;
 const CODES = /\b(R[0-4]|[AP][0-5]|E[12]|P\d{4}|[Pp]ackets?|[Cc]ategory \d|[Ii]mage check|[Ii]mage match|physician|adjudicat\w*|protocol|XML|disclosed reuse|unclear)\b/;
 const readable = (t: string) => sentences(t).filter((s) => !JUDGING.test(s) && !CODES.test(s)).join(" ");
 const UNSURE = /probabl|likely|uncertain|unresolved|cannot|not (?:be )?(?:confirm|establish)|indetermin|possibl|unverif|differ|conflict|discrepan/i;

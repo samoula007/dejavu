@@ -3,7 +3,7 @@ import { licenceName } from "@/lib/licences";
 import { patient } from "@/lib/words";
 
 /** Only what the viewer needs goes to the browser. */
-export const slim = (m: ImportedMatch) => ({ id: m.id, withheld: m.withheld, earlier: m.earlier, later: m.later, points: m.points, moving: m.moving, tone: m.tone });
+export const slim = (m: ImportedMatch) => ({ id: m.id, withheld: m.withheld, orderKnown: m.orderKnown, earlier: m.earlier, later: m.later, points: m.points, moving: m.moving, tone: m.tone });
 
 /** The study stores shared authors as "surname initial", for example "abiko k". */
 function key(n: string) { const p = n.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim().split(/\s+/); return p.length > 1 ? `${p.at(-1)} ${p[0]![0]}` : (p[0] ?? ""); }
